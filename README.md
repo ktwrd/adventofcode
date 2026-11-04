@@ -1,15 +1,27 @@
-# Advent of Code Solutions
+# [Advent of Code](https://adventofcode.com/) Solutions
 Please do not use my code to get your solution to submit, that defeats the whole point of AoC! Use my code as a learning reference after you've made your own solution.
 
-**If you train any of this code for a large language model (or similar), then you are waivering over your rights and posessions being to be the slave of Kate Ward.**
+**If you train any of this code for a large language model (or similar), then you are wavering over your rights and possessions being to be the slave of Kate Ward.**
 
-### 2022
-Done with Node.JS v16. Input filenames can be found in the code, usually the day, like `04.txt` for day 4. Place them in the 2022 folder.
+### 2026
+You can run the 2026 solutions in the exact same way as 2025, for example, if you want to run Day 1 for 2026, use the following command;
+```bash
+# with explicit year
+dotnet run --project AdventOfCode.Runner -- run 1 2026
+# ONLY works if 2026 is the current year (and it's December!)
+dotnet run --project AdventOfCode.Runner -- run 1
+```
 
-### 2024
-Done with C#. Input file location can be defined with the environment variable `INPUT_PATH`, or can be placed in the `data` directory with the filename formatted like `<day>.txt` where `<day>` is replaced with the calender day of the puzzle (e.g; `05.txt` or `5.txt` for day 5).
+The input data is also structured exactly the same as 2025. It only scans in the folder;
+```
+./AdventOfCode.Runner/data/2026/<day>.txt
+```
 
-If a solution hasn't been implemented, then it will say so (but only after the input data has loaded).
+Where you replace `<day>` with the actual day the input is for, like `./AdventOfCode.Runner/data/2026/1.txt`
+
+#### 2026 - Benchmarks
+
+TBA
 
 ### 2025
 Requires similar folder structure as 2024, but you can no longer use the `INPUT_PATH` environment variable.
@@ -24,7 +36,11 @@ Required Folder Structure in `AdventOfCode.Runner` project.
 
 Advent days are declared by putting `AdventAttribute` on a class that implements `IDayHandler`.
 
-#### Benchmarks
+#### 2025 - Benchmarks
+
+>[!NOTE]
+> Some of these benchmarks have been manually updated and executed on a different machine with a different .NET runtime version.
+> These will be updated at some point, and the specs the machine was using will be specified.
 
 Day 10 was not included, since it takes about ~2min to find a solution :/
 
@@ -43,3 +59,16 @@ Day 10 was not included, since it takes about ~2min to find a solution :/
 | Solve  | 2025 | 11  |   2,359.69 us |    20.808 us |    19.464 us |     353.7 KB |
 | Solve  | 2025 | 12  |     157.45 us |     1.866 us |     1.745 us |    477.59 KB |
 
+### 2024
+Done with C#. Input file location can be defined with the environment variable `INPUT_PATH`, or can be placed in the `data` directory with the filename formatted like `<day>.txt` where `<day>` is replaced with the calender day of the puzzle (e.g; `05.txt` or `5.txt` for day 5).
+
+If a solution hasn't been implemented, then it will say so (but only after the input data has loaded).
+
+### 2022
+Done with Node.JS v16.
+
+Input filenames can be found in the code, usually the day, like `04.txt` for Day 4.
+
+Place them in the 2022 folder (like `./2022/04.txt`)
+
+Some scripts have their parts in different files, like Day 3. Take a look at it's code to see what input file it looks for.

@@ -1,7 +1,7 @@
 ﻿/*
  * MIT License
  * 
- * Copyright (c) 2022-2025 Kate Ward <kate@dariox.club>
+ * Copyright (c) 2022-2026 Kate Ward <kate@dariox.club>
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -219,10 +219,8 @@ public static class Program
     public static ICollection<Type> GetTypes(int? yearFilter = null)
     {
         var result = new List<Type>();
-        if (yearFilter == null || yearFilter == 2025)
-        {
-            result.Add2025Types();
-        }
+        if (yearFilter == null || yearFilter == 2026) result.Add2026Types();
+        if (yearFilter == null || yearFilter == 2025) result.Add2025Types();
         return result;
     }
 }
