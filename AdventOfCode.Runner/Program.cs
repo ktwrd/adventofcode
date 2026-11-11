@@ -221,6 +221,7 @@ public static class Program
         var result = new List<Type>();
         if (yearFilter == null || yearFilter == 2026) result.Add2026Types();
         if (yearFilter == null || yearFilter == 2025) result.Add2025Types();
+        if (yearFilter == null || yearFilter == 2024) result.Add2024Types();
         return result;
     }
 }
