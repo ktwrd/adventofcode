@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode.TwentyTwentyFive;
+﻿using System.Collections;
+
+namespace AdventOfCode.TwentyTwentyFive;
 
 [Advent(2025, 4)]
 public class Day4 : IDayHandler
@@ -7,16 +9,18 @@ public class Day4 : IDayHandler
     {
         var width = contentR[0].Length;
         var height = contentR.Length;
-        var memory = new bool[contentR[0].Length, contentR.Length];
-        for (int y = 0; y < contentR.Length; y++)
+        var memory = new BitArray[height];
+        var toDot = new BitArray[height];
+        for (int y = 0; y < height; y++)
         {
-            for (int x = 0; x < contentR[0].Length; x++)
-                memory[x, y] = contentR[y][x] == at;
+            memory[y] = new BitArray(width);
+            toDot[y] = new BitArray(width);
+            for (int x = 0; x < width; x++)
+                memory[y][x] = contentR[y][x] == at;
         }
         short partOne = 0;
         short partTwo = 0;
         var anyDeleted = true;
-        var toDot = new byte[(width/8) + 1,height];
         var doingPartOne = true;
         while (anyDeleted)
         {
@@ -25,10 +29,7 @@ public class Day4 : IDayHandler
             {
                 for (int x = 0; x < width; x++)
                 {
-                    var xa = x / 8;
-                    var xb = (byte)(1 << (x%8));
-                    // if (content[y][x] == at)
-                    if (memory[x, y])
+                    if (memory[y][x])
                     {
                         byte rollCount = 0;
                         for (int i = 0; i < 9; i++)
@@ -43,11 +44,11 @@ public class Day4 : IDayHandler
                             var px = rx + x;
                             if (px < 0 || px >= width) continue;
 
-                            if (memory[px, py]) rollCount++;
+                            if (memory[py][px]) rollCount++;
                         }
                         if (rollCount < 4)
                         {
-                            toDot[xa,y] |= xb;
+                            toDot[y][x] |= true;
                             if (doingPartOne)
                             {
                                 partOne++;
@@ -60,11 +61,9 @@ public class Day4 : IDayHandler
             {
                 for (int x = 0; x < width; x++)
                 {
-                    var xa = x / 8;
-                    var xb = (byte)(1 << (x%8));
-                    if ((toDot[xa,y] & xb) != xb) continue;
-                    memory[x, y] = false;
-                    toDot[xa,y] = 0;
+                    if (!toDot[y][x]) continue;
+                    memory[y][x] = false;
+                    toDot[y][x] = false;
                     ac++;
                 }
             }
