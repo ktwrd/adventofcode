@@ -18,18 +18,20 @@ public class Day5 : IDayHandler
                 var spl = content[i].Split('-');
                 ranges[i % rangeCount] = (long.Parse(spl[0]), long.Parse(spl[1]));
             }
-        }
-        ranges = ranges.OrderBy(e => e.Item1).ToArray();
-
-        for (int i = rangeCount + 1; i < content.Length; i++)
-        {
-            var v = long.Parse(content[i]);
-            for (int x = 0; x < rangeCount; x++)
+            if (i == rangeCount)
             {
-                if (v >= ranges[x].Item1 && v <= ranges[x].Item2)
+                ranges = ranges.OrderBy(e => e.Item1).ToArray();
+            }
+            if (i >= rangeCount + 1)
+            {
+                var v = long.Parse(content[i]);
+                for (int x = 0; x < rangeCount; x++)
                 {
-                    partOne++;
-                    break;
+                    if (v >= ranges[x].Item1 && v <= ranges[x].Item2)
+                    {
+                        partOne++;
+                        break;
+                    }
                 }
             }
         }

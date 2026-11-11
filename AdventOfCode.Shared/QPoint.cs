@@ -1,7 +1,7 @@
 /*
  * MIT License
  * 
- * Copyright (c) 2022-2025 Kate Ward <kate@dariox.club>
+ * Copyright (c) 2022-2026 Kate Ward <kate@dariox.club>
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,6 +23,7 @@
  */
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using System.Text;
 
 namespace AdventOfCode;
 
@@ -49,7 +50,13 @@ public readonly struct QPoint(int x, int y)
     public int Y { get; } = y;
     public override string ToString()
     {
-        return $"<{X},{Y}>";
+        var s = new StringBuilder();
+        s.Append('<');
+        s.Append(X);
+        s.Append(',');
+        s.Append(Y);
+        s.Append('>');
+        return s.ToString();
     }
     private const string TypeIdent = nameof(QRectangle);
     public override int GetHashCode()

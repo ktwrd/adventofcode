@@ -1,5 +1,3 @@
-using System.Reflection.PortableExecutable;
-
 namespace AdventOfCode.TwentyTwentyFive;
 
 [Advent(2025, 10)]
@@ -22,17 +20,17 @@ public class Day10 : IDayHandler
                 );
             }).ToArray();
         partOneValue = data.Sum(e => SolvePartOne(e.IndicatorLights, e.ButtonWiring));
-
-        object partTwoLock = new object();
-
+        var partTwoLock = new Lock();
+        #if DEBUG
         var p2i = 1;
-        Parallel.ForEach(data, machine =>
+        #endif
+        var r = Parallel.ForEach(data, machine =>
         {
             partTwoValue += SolvePartTwo(machine);
             #if DEBUG
             Console.WriteLine($"part two progress: {p2i}/{data.Length}");
-            #endif
             p2i++;
+            #endif
         });
 
         partOne = partOneValue;
@@ -41,9 +39,9 @@ public class Day10 : IDayHandler
 
     private static int SolvePartOne(bool[] indicatorLights, int[][] buttonWiring)
     {
-        var target = string.Join("", indicatorLights.Select(e => e ? '#' : '.'));
+        var target = new string(indicatorLights.Select(e => e ? '#' : '.').ToArray());
         var reachable = new Dictionary<string, int>();
-        var init = new string(Enumerable.Range(0, target.Length).Select(e => '.').ToArray());
+        var init = string.Empty.PadRight(target.Length, '.');
         reachable[init] = 0;
         var queue = new Queue<string>();
         queue.Enqueue(init);
@@ -56,7 +54,7 @@ public class Day10 : IDayHandler
             }
             foreach (var button in buttonWiring)
             {
-                var toggled = string.Join("", item.ToCharArray()
+                var toggled = new string(item.ToCharArray()
                     .Select((y, i) =>
                     {
                         if (button.Contains((int)i))
@@ -64,7 +62,7 @@ public class Day10 : IDayHandler
                             return y == '#' ? '.' : '#';
                         }
                         return y;
-                    }));
+                    }).ToArray());
                 if (!reachable.ContainsKey(toggled))
                 {
                     reachable[toggled] = reachable[item] + 1;
@@ -151,8 +149,8 @@ public class Day10 : IDayHandler
 
     internal class MachineCtx(bool[] indicatorLights, int[][] buttonWiring, int[] joltage)
     {
-        public bool[] IndicatorLights = indicatorLights;
-        public int[][] ButtonWiring = buttonWiring;
+        public readonly bool[] IndicatorLights = indicatorLights;
+        public readonly int[][] ButtonWiring = buttonWiring;
         public int[] Joltage = joltage;
         public long PartTwoBest = -1;
     }
