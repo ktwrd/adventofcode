@@ -29,23 +29,21 @@ public class Day1 : IDayHandler
 {
     public void Run(string[] data, out object partOne, out object partTwo)
     {
-        var dict = new Dictionary<int, int>();
-        foreach (var value in data.Where(e => !string.IsNullOrWhiteSpace(e)).Select(int.Parse))
-        {
-            if (!dict.TryAdd(value, 1)) dict[value] += 1;
-        }
-
-        var dat = dict.OrderBy(e => e.Value).Select(e => e.Key).ToArray();
-        int? p1 = null;
-        int? p2 = null;
+        var dat = data
+            .Select(int.Parse)
+            .CountBy(e => e)
+            .OrderBy(e => e.Value)
+            .Select(e => e.Key)
+            .ToArray()
+            .AsSpan();
+        int p1 = 1;
+        int p2 = 1;
         for (int i = 1; i <= 3; i++)
         {
-            if (p2.HasValue) p2 = p2.Value * dat[i-1];
-            else p2 = dat[i-1];
-            if (p1.HasValue) p1 = p1.Value * dat[^i];
-            else p1 = dat[^i];
+            p2 *= dat[i-1];
+            p1 *= dat[^i];
         }
-        partOne = p1!;
-        partTwo = p2!;
+        partOne = p1;
+        partTwo = p2;
     }
 }
