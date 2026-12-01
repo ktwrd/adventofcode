@@ -1,4 +1,11 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+    <File Path=".wakatime-project" />
+    <File Path="CHANGELOG.md" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+  </Folder>
   <Project Path="2024-new/AdventOfCode.2024.csproj" />
   <Project Path="2025/AdventOfCode.2025.csproj" />
   <Project Path="2026/AdventOfCode.2026.csproj" />
