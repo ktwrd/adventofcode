@@ -36,19 +36,17 @@ public class Day1 : IDayHandler
             else dict[value] = 1;
         }
 
+        var dat = dict.OrderBy(e => e.Value).Select(e => e.Key).ToArray();
         int? p1 = null;
-        foreach (var p in dict.OrderByDescending(e => e.Value).Take(3).Select(e => e.Key))
+        int? p2 = null;
+        for (int i = 1; i <= 3; i++)
         {
-            if (p1.HasValue) p1 = p1.Value * p;
-            else p1 = p;
+            if (p2.HasValue) p2 = p2.Value * dat[i-1];
+            else p2 = dat[i-1];
+            if (p1.HasValue) p1 = p1.Value * dat[^i];
+            else p1 = dat[^i];
         }
         partOne = p1;
-        int? p2 = null;
-        foreach (var p in dict.OrderBy(e => e.Value).Take(3).Select(e => e.Key))
-        {
-            if (p2.HasValue) p2 = p2.Value * p;
-            else p2 = p;
-        }
         partTwo = p2;
     }
 }
