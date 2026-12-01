@@ -1,7 +1,7 @@
 ﻿/*
  * MIT License
  * 
- * Copyright (c) 2022-2025 Kate Ward <kate@dariox.club>
+ * Copyright (c) 2022-2026 Kate Ward <kate@dariox.club>
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -25,6 +25,8 @@ using NeoSmart.PrettySize;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using JetBrains.Annotations;
+#pragma warning disable CA1822
 
 namespace AdventOfCode;
 
@@ -41,28 +43,38 @@ public class AdventHandler
         }
     }
 
+    public const string DefaultDataDirectory = "./data";
+
+    public static AdventHandler CreateDefault()
+    {
+        var dataDirectoryAbsolute = Path.GetFullPath(DefaultDataDirectory);
+        if (!Directory.Exists(dataDirectoryAbsolute))
+        {
+            throw new MissingDataDirectoryException(dataDirectoryAbsolute);
+        }
+        return new AdventHandler(new DirectoryInfo(dataDirectoryAbsolute));
+    }
+
     // ReSharper disable once UnusedAutoPropertyAccessor.Global
     public DirectoryInfo DataDirectory { get; private set; }
-    public IReadOnlyList<AdventRegisteredType> RegisteredTypes { get; private set; }
+    public IReadOnlyCollection<AdventRegisteredType> RegisteredTypes { get; private set; }
 
-    public record AdventRegisteredType
+    public readonly struct AdventRegisteredType(Type type, AdventAttribute attribute)
     {
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)]
-        public required Type Type { get; init; }
-        public required AdventAttribute Attribute { get; init; }
+        public readonly Type Type = type;
+        public readonly AdventAttribute Attribute = attribute;
 
         internal string DistinctIdentifier => $"{Attribute.Year},{Attribute.Day}";
 
         public IDayHandler CreateInstance()
         {
-            if (Activator.CreateInstance(Type) is not IDayHandler handler)
-                throw new InvalidOperationException($"{Type} does not implement {typeof(IDayHandler)}");
-            return handler;
+            return Activator.CreateInstance(Type) as IDayHandler
+                ?? throw new InvalidOperationException($"{Type} does not implement {typeof(IDayHandler)}");
         }
     }
 
-    public void RegisterTypes(
-        params IEnumerable<Type> types)
+    public void RegisterTypes(params IEnumerable<Type> types)
     {
         var registeredTypes = new List<AdventRegisteredType>(RegisteredTypes);
         foreach (var type in types)
@@ -72,48 +84,44 @@ public class AdventHandler
             var attr = type.GetCustomAttribute<AdventAttribute>();
             if (attr == null) continue;
 
-            if (!registeredTypes.Any(e => e.Attribute.ValueEquals(attr)))
-            {
-                registeredTypes.Add(new AdventRegisteredType
-                {
-                    Type = type,
-                    Attribute = attr
-                });
-            }
+            if (registeredTypes.Any(e => e.Attribute.ValueEquals(attr)))
+                continue;
+            registeredTypes.Add(new AdventRegisteredType(type, attr));
         }
-        RegisteredTypes = registeredTypes.DistinctBy(e => e.DistinctIdentifier).ToList();
+
+        RegisteredTypes = [.. registeredTypes.DistinctBy(e => e.DistinctIdentifier)];
     }
 
     /// <summary>
     /// Get the input data for the provided advent registered type.
     /// </summary>
-    /// <exception cref="InvalidOperationException">Thrown when no files could be found.</exception>
-    public static string[] GetData(ref AdventRegisteredType type)
+    /// <exception cref="InputDataNotFoundException">Thrown when no files could be found.</exception>
+    public string[] GetData(ref AdventRegisteredType type)
     {
         var filenames = new[]
         {
-            $"{type.Attribute.Day}.txt",
-            $"{type.Attribute.Day.ToString().PadLeft(2, '0')}.txt",
-            $"{type.Attribute.Year}-{type.Attribute.Day}.txt",
-            $"{type.Attribute.Year}-{type.Attribute.Day.ToString().PadLeft(2, '0')}.txt",
-            $"{type.Attribute.Year}/{type.Attribute.Day}.txt",
-            $"{type.Attribute.Year}/{type.Attribute.Day.ToString().PadLeft(2, '0')}.txt",
-        }.Select(e => "./data/" + e).ToArray();
+            $"./{type.Attribute.Year}-{type.Attribute.Day}.txt",
+            $"./{type.Attribute.Year}-{type.Attribute.Day.ToString().PadLeft(2, '0')}.txt",
+            $"./{type.Attribute.Year}/{type.Attribute.Day}.txt",
+            $"./{type.Attribute.Year}/{type.Attribute.Day.ToString().PadLeft(2, '0')}.txt",
+        };
+        
         string? targetFilename = null;
-        foreach (var filename in filenames)
+        foreach (var location in filenames.Select(e => Path.GetFullPath(e, basePath: DataDirectory.FullName)))
         {
-            var location = Path.GetFullPath(filename);
-            if (File.Exists(location))
-            {
-                targetFilename = location;
-                break;
-            }
+            if (!File.Exists(location)) continue;
+            targetFilename = location;
+            break;
         }
-        if (targetFilename == null)
-            throw new InvalidOperationException($"Could not find data for identifier \"{type.DistinctIdentifier}\". Attempted the following locations:\n" + string.Join("\n", filenames));
-        return File.ReadAllLines(targetFilename);
+        if (!string.IsNullOrWhiteSpace(targetFilename))
+            return File.ReadAllLines(targetFilename);
+
+        throw new InputDataNotFoundException(
+            $"Could not find input data for day identifier \"{type.DistinctIdentifier}\"",
+            filenames);
     }
 
+    [PublicAPI]
     public void Execute(ref AdventRegisteredType type)
     {
         Execute(ref type, GetData(ref type));
@@ -155,3 +163,4 @@ public class AdventHandler
         //}
     }
 }
+#pragma warning restore CA1822

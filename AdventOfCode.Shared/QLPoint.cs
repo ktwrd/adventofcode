@@ -1,7 +1,7 @@
 /*
  * MIT License
  * 
- * Copyright (c) 2022-2025 Kate Ward <kate@dariox.club>
+ * Copyright (c) 2022-2026 Kate Ward <kate@dariox.club>
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -26,6 +26,7 @@ using System.Numerics;
 
 namespace AdventOfCode;
 
+// ReSharper disable once InconsistentNaming
 public readonly struct QLPoint(long x, long y)
     : IEqualityOperators<QLPoint, QLPoint, bool>
     , IEqualityOperators<QLPoint, QPoint, bool>

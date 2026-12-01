@@ -24,7 +24,7 @@
 namespace AdventOfCode;
 
 /// <summary>
-/// When implementing this, please make sure that it's on a class and you have <see cref="AdventAttribute"/> on it.
+/// When implementing this, please make sure that it's on a class, and you have <see cref="AdventAttribute"/> on it.
 /// </summary>
 public interface IDayHandler
 {

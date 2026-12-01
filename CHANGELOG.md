@@ -1,0 +1,33 @@
+# AOC Shared/Runner Changelog
+
+## 2026/12/01
+**Runner**
+- Add `download` command, to fetch user input for a puzzle.
+- Add `newfile` command, to create a new file for generating a day handler.
+
+**Shared**
+- Update package `BenchmarkDotNet` to `0.16.0-preview.2`
+- Updated package `System.CommandLine` to `3.0.0`
+- Add `net11.0` to Target Frameworks
+- On .NET 11 or later, equality tolerances are used when checking if floating-point values equal eachother.
+  The threshold is configured in `AdventGlobals.DoubleEqualityTolerance` 
+  This affects the following properties/methods;
+  - `QDEdge.IsHorizontal`
+  - `QDEdge.Start`
+  - `QDEdge.End`
+  - `QDPoint.ValueEquals(QDPoint?, QDPoint?)`
+  - `QDPoint.ValueEquals(QDPoint?, QPoint?)`
+  - `QDRectangle.ValueEquals(QDRectangle?, QDRectangle)`
+
+## 2026/10/26
+**2025 Solutions**
+- Target .NET 11 
+
+**Runner**
+- Target .NET 11
+
+**Shared**
+- Update package `BenchmarkDotNet` to `0.16.0-nightly.20261026.660`
+- Update package `CSharpFunctionalExtensions` to `3.7.0`
+- Update package `JetBrains.Annotations` to `2026.2.0`
+- Update package `System.CommandLine` to `2.0.14`

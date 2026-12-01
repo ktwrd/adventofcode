@@ -1,7 +1,7 @@
 /*
  * MIT License
  * 
- * Copyright (c) 2022-2025 Kate Ward <kate@dariox.club>
+ * Copyright (c) 2022-2026 Kate Ward <kate@dariox.club>
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -21,6 +21,10 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+using static AdventOfCode.AdventGlobals;
+// ReSharper disable MemberCanBePrivate.Global
+// ReSharper disable InconsistentNaming
+
 namespace AdventOfCode;
 
 /// <summary>
@@ -28,9 +32,9 @@ namespace AdventOfCode;
 /// </summary>
 public readonly struct QDEdge(QDPoint a, QDPoint b)
 {
-    public bool IsHorizontal { get; } = a.Y == b.Y;
-    public QDPoint Start { get; } = a.Y == b.Y ? (a.X < b.X ? a : b) : (a.Y < b.Y ? a : b);
-    public QDPoint End { get; } = a.Y == b.Y ? (a.X < b.X ? b : a) : (a.Y < b.Y ? b : a);
+    public bool IsHorizontal { get; } = Math.Abs(a.Y - b.Y) < DoubleEqualityTolerance;
+    public QDPoint Start { get; } = Math.Abs(a.Y - b.Y) < DoubleEqualityTolerance ? (a.X < b.X ? a : b) : (a.Y < b.Y ? a : b);
+    public QDPoint End { get; } = Math.Abs(a.Y - b.Y) < DoubleEqualityTolerance ? (a.X < b.X ? b : a) : (a.Y < b.Y ? b : a);
 
     public bool Intersects(QDEdge other)
     {

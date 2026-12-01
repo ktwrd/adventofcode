@@ -1,7 +1,7 @@
 /*
  * MIT License
  * 
- * Copyright (c) 2022-2025 Kate Ward <kate@dariox.club>
+ * Copyright (c) 2022-2026 Kate Ward <kate@dariox.club>
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,12 +23,14 @@
  */
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using static AdventOfCode.AdventGlobals;
 
 namespace AdventOfCode;
 
 /// <summary>
 /// Quick 2D Point (for <see cref="double"/> precision)
 /// </summary>
+// ReSharper disable once InconsistentNaming
 public readonly struct QDPoint(double x, double y)
     : IEqualityOperators<QDPoint, QDPoint, bool>
     , IEqualityOperators<QDPoint, QPoint, bool>
@@ -58,13 +60,29 @@ public readonly struct QDPoint(double x, double y)
 
     private static bool ValueEquals(QDPoint? left, QDPoint? right)
     {
+#if NET11_0_OR_GREATER
+        if (!left.HasValue && !right.HasValue) return true;
+        if (!left.HasValue && right.HasValue) return false;
+        if (left.HasValue && !right.HasValue) return false;
+        return Math.Abs(left!.Value.X - right!.Value.X) < DoubleEqualityTolerance
+            && Math.Abs(left.Value.Y - right.Value.Y) < DoubleEqualityTolerance;
+#else
         return left?.X == right?.X
             && left?.Y == right?.Y;
+#endif
     }
     private static bool ValueEquals(QDPoint? left, QPoint? right)
     {
+#if NET11_0_OR_GREATER
+        if (!left.HasValue && !right.HasValue) return true;
+        if (!left.HasValue && right.HasValue) return false;
+        if (left.HasValue && !right.HasValue) return false;
+        return Math.Abs(left!.Value.X - right!.Value.X) < DoubleEqualityTolerance
+            && Math.Abs(left.Value.Y - right.Value.Y) < DoubleEqualityTolerance;
+#else
         return left?.X == right?.X
             && left?.Y == right?.Y;
+#endif
     }
 
     #region Interface Implementations

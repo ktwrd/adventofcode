@@ -27,6 +27,7 @@
  */
 
 
+// ReSharper disable MemberCanBePrivate.Global
 namespace AdventOfCode;
 
 /// <summary>

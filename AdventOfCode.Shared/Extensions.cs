@@ -1,7 +1,7 @@
 /*
  * MIT License
  * 
- * Copyright (c) 2022-2025 Kate Ward <kate@dariox.club>
+ * Copyright (c) 2022-2026 Kate Ward <kate@dariox.club>
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -21,64 +21,115 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+using System.Numerics;
+using JetBrains.Annotations;
+// ReSharper disable ConvertToExtensionBlock
+
 namespace AdventOfCode;
+#nullable disable
 
 public static class Extensions
 {
-    public static long StraightLineDistanceL(this QVector3 self, QVector3 other)
+    extension(QVector3 self)
     {
-        if (self == other) return 0;
-        var deltaX = (long)self.X - other.X;
-        var deltaY = (long)self.Y - other.Y;
-        var deltaZ = (long)self.Z - other.Z;
-        return (deltaX * deltaX) + (deltaY * deltaY) + (deltaZ * deltaZ);
-    }
-    public static int StraightLineDistance(this QVector3 self, QVector3 other)
-    {
-        if (self == other) return 0;
-        var deltaX = self.X - other.X;
-        var deltaY = self.Y - other.Y;
-        var deltaZ = self.Z - other.Z;
-        return (deltaX * deltaX) + (deltaY * deltaY) + (deltaZ * deltaZ);
-    }
-
-    public static QDEdge[] GetEdges(this QPoint[] points)
-        => points.Select((e, i) => new QDEdge(e, points[(i + 1) % points.Length]))
-                 .ToArray();
-
-    public static bool PolygonIntersects(this IEnumerable<QEdge> polygon, QEdge edge) => polygon.Any(e => e.Intersects(edge));
-    public static bool PolygonIntersects(this IEnumerable<QDEdge> polygon, QDEdge edge) => polygon.Any(e => e.Intersects(edge));
-
-    public static IEnumerable<IEnumerable<T>> Permute<T>(this IEnumerable<T> sequence)
-{
-    // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-    if (sequence == null)
-    {
-        yield break;
-    }
-
-    var list = sequence.ToList();
-
-    if (!list.Any())
-    {
-        yield return Enumerable.Empty<T>();
-    }
-    else
-    {
-        var startingElementIndex = 0;
-
-        foreach (var startingElement in list)
+        [PublicAPI]
+        public long StraightLineDistanceL(QVector3 other, long @default = 0)
         {
-            var index = startingElementIndex;
-            var remainingItems = list.Where((_, i) => i != index);
+            if (self == other) return @default;
+            var deltaX = (long)self.X - other.X;
+            var deltaY = (long)self.Y - other.Y;
+            var deltaZ = (long)self.Z - other.Z;
+            return (deltaX * deltaX) + (deltaY * deltaY) + (deltaZ * deltaZ);
+        }
 
-            foreach (var permutationOfRemainder in remainingItems.Permute())
-            {
-                yield return permutationOfRemainder.Prepend(startingElement);
-            }
-
-            startingElementIndex++;
+        [PublicAPI]
+        public int StraightLineDistance(QVector3 other, int @default = 0)
+        {
+            if (self == other) return @default;
+            var deltaX = self.X - other.X;
+            var deltaY = self.Y - other.Y;
+            var deltaZ = self.Z - other.Z;
+            return (deltaX * deltaX) + (deltaY * deltaY) + (deltaZ * deltaZ);
         }
     }
-}
+
+    [PublicAPI]
+    public static IEnumerable<QDEdge> GetEdges(this QPoint[] points)
+        => points.Select((e, i) => new QDEdge(e, points[(i + 1) % points.Length]));
+
+    [PublicAPI]
+    public static bool PolygonIntersects(this IEnumerable<QEdge> polygon, QEdge edge)
+    {
+        ArgumentNullException.ThrowIfNull(polygon);
+        return polygon.Any(e => e.Intersects(edge));
+    }
+
+    [PublicAPI]
+    public static bool PolygonIntersects(this IEnumerable<QDEdge> polygon, QDEdge edge)
+    {
+        ArgumentNullException.ThrowIfNull(polygon);
+        return polygon.Any(e => e.Intersects(edge));
+    }
+
+    #region Third Party
+    /// <remarks>
+    /// This method is licensed under MIT
+    /// Copyright (c) 2019 Martin Wallgren
+    /// https://github.com/sehra/advent-of-code/blob/a9aaf972b7f1a36e74799d155ea6193ad861e8b8/AdventOfCode/Extensions.cs#L250-L256
+    /// </remarks>
+    [PublicAPI]
+    public static T Multiply<T>(this IEnumerable<T> source)
+        where T : IMultiplyOperators<T, T, T>
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return source.Aggregate((accum, value) => accum * value);
+    }
+    /// <remarks>
+    /// This method is licensed under MIT
+    /// Copyright (c) 2019 Martin Wallgren
+    /// https://github.com/sehra/advent-of-code/blob/a9aaf972b7f1a36e74799d155ea6193ad861e8b8/AdventOfCode/Extensions.cs#L258-L265
+    /// </remarks>
+    [PublicAPI]
+    public static TU Multiply<T, TU>(this IEnumerable<T> source, Func<T, TU> selector)
+        where TU : IMultiplyOperators<TU, TU, TU>, IMultiplicativeIdentity<TU, TU>
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(selector);
+
+        return source.Aggregate(TU.MultiplicativeIdentity, (acc, value) => acc * selector(value));
+    }
+    #endregion
+
+    [PublicAPI]
+    public static IEnumerable<IEnumerable<T>> Permute<T>(this IEnumerable<T> sequence)
+    {
+        if (sequence == null)
+        {
+            yield break;
+        }
+
+        var list = sequence.ToArray();
+
+        if (list.Length == 0)
+        {
+            yield return [];
+        }
+        else
+        {
+            var startingElementIndex = 0;
+
+            foreach (var startingElement in list)
+            {
+                var index = startingElementIndex;
+                var remainingItems = list.Where((_, i) => i != index);
+
+                foreach (var permutationOfRemainder in remainingItems.Permute())
+                {
+                    yield return permutationOfRemainder.Prepend(startingElement);
+                }
+
+                startingElementIndex++;
+            }
+        }
+    }
 }

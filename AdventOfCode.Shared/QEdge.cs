@@ -22,6 +22,7 @@
  * SOFTWARE.
  */
 namespace AdventOfCode;
+// ReSharper disable MemberCanBePrivate.Global
 
 /// <summary>
 /// Quick Edge using <see cref="QPoint"/>

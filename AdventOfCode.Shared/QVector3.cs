@@ -1,7 +1,7 @@
 /*
  * MIT License
  * 
- * Copyright (c) 2022-2025 Kate Ward <kate@dariox.club>
+ * Copyright (c) 2022-2026 Kate Ward <kate@dariox.club>
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,6 +23,7 @@
  */
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+// ReSharper disable MemberCanBePrivate.Global
 
 namespace AdventOfCode;
 
@@ -83,7 +84,7 @@ public readonly struct QVector3(int x, int y, int z)
         var numbers = s?.Split(separator).Select(int.Parse).ToArray() ?? [];
         if (numbers.Length < 3)
         {
-            result = new(0,0,0);
+            result = new QVector3(0,0,0);
             return false;
         }
     

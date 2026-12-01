@@ -1,7 +1,7 @@
 /*
  * MIT License
  * 
- * Copyright (c) 2022-2025 Kate Ward <kate@dariox.club>
+ * Copyright (c) 2022-2026 Kate Ward <kate@dariox.club>
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,12 +23,16 @@
  */
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using static AdventOfCode.AdventGlobals;
+// ReSharper disable UnusedAutoPropertyAccessor.Global
+// ReSharper disable MemberCanBePrivate.Global
 
 namespace AdventOfCode;
 
 /// <summary>
 /// Quick Rectangle (for <see cref="double"/> precision)
 /// </summary>
+// ReSharper disable once InconsistentNaming
 public readonly struct QDRectangle
     : IEqualityOperators<QDRectangle, QDRectangle, bool>
 {
@@ -68,10 +72,20 @@ public readonly struct QDRectangle
 
     private static bool ValueEquals(QDRectangle? left, QDRectangle? right)
     {
+        #if NET11_0_OR_GREATER
+        if (!left.HasValue && !right.HasValue) return true;
+        if (!left.HasValue && right.HasValue) return false;
+        if (left.HasValue && !right.HasValue) return false;
+        return Math.Abs(left!.Value.X - right!.Value.X) < DoubleEqualityTolerance
+            && Math.Abs(left.Value.Y - right.Value.Y) < DoubleEqualityTolerance
+            && Math.Abs(left.Value.Width - right.Value.Width) < DoubleEqualityTolerance
+            && Math.Abs(left.Value.Height - right.Value.Height) < DoubleEqualityTolerance;
+        #else
         return left?.X == right?.X
             && left?.Y == right?.Y
             && left?.Width == right?.Width
             && left?.Height == right?.Height;
+        #endif
     }
 
     #region Interface Implementations

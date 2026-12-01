@@ -1,7 +1,7 @@
 /*
  * MIT License
  * 
- * Copyright (c) 2022-2025 Kate Ward <kate@dariox.club>
+ * Copyright (c) 2022-2026 Kate Ward <kate@dariox.club>
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -22,15 +22,14 @@
  * SOFTWARE.
  */
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.InteropServices;
 
 namespace AdventOfCode;
 
 public class AdventHandlerBuilder
 {
-    private string _dataDirectory = "./data";
+    private string _dataDirectory = AdventHandler.DefaultDataDirectory;
     private bool _allowReadlineForDay = true;
-    private int? _year = null;
+    private int? _year;
     private readonly List<Type> _types = [];
 
     public IReadOnlyCollection<Type> Types => _types;
@@ -74,28 +73,26 @@ public class AdventHandlerBuilder
 
     public void Run(params string[] args)
     {
-        if (!Directory.Exists(_dataDirectory))
+        var dataDirectoryAbsolute = Path.GetFullPath(_dataDirectory);
+        if (!Directory.Exists(dataDirectoryAbsolute))
         {
-            Console.Error.WriteLine(string.Join("\n",
-                "Missing data directory! Please put the input data in a .txt file that has the name of the day.",
-                $"E.g; Day 1 data: {_dataDirectory}/1.txt",
-                $"     Day 2 data: {_dataDirectory}/2.txt",
-                "     etc..."));
-            Environment.Exit(1);
-            return;
+            throw new MissingDataDirectoryException(dataDirectoryAbsolute);
         }
         var dayIdent = FindDayIdentifier(args);
-        var handler = new AdventHandler(new DirectoryInfo("./data"));
+        var handler = new AdventHandler(new DirectoryInfo(dataDirectoryAbsolute));
         handler.RegisterTypes(_types);
-        var type = handler.RegisteredTypes
-            .FirstOrDefault(e => e.Attribute.Year == _year && e.Attribute.Day == dayIdent)
-            ?? throw new InvalidOperationException($"Could not find registered type for year {_year} and day {dayIdent}");
-        handler.Execute(ref type);
+        var types = handler.RegisteredTypes
+            .Where(e => e.Attribute.Year == _year && e.Attribute.Day == dayIdent)
+            .ToArray();
+        if (types.Length == 0)
+            throw new InvalidOperationException($"Could not find registered type for year {_year} and day {dayIdent}");
+        
+        handler.Execute(ref types[0]);
     }
 
     private int FindDayIdentifier(params string[] args)
     {
-        string inputValue = "";
+        var inputValue = string.Empty;
         var now = DateTime.Now;
         if (args.Length == 0 && now.Month == 12)
         {
@@ -104,7 +101,7 @@ public class AdventHandlerBuilder
         }
         else if (args.Length == 0 && _allowReadlineForDay)
         {
-            Console.WriteLine($"Enter day (1-31):");
+            Console.WriteLine("Enter day (1-31):");
             inputValue = Console.ReadLine() ?? "";
         }
         else if (args.Length > 0)
