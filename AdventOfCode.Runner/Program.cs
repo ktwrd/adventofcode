@@ -25,6 +25,8 @@
 using BenchmarkDotNet.Running;
 using CSharpFunctionalExtensions;
 using System.CommandLine;
+using System.Net;
+using System.Net.Http.Headers;
 using System.Reflection;
 
 namespace AdventOfCode.Runner;
@@ -34,7 +36,7 @@ public static class Program
     public static void Main(string[] args)
     {
         var now = DateTime.Now;
-        if (args.Length == 0 && now.Month == 12 && now.Day < 26)
+        if (args.Length == 0 && now is { Month: 12, Day: < 26 })
         {
             Console.WriteLine("AOC Challenge could be executed!");
             ExecuteChallenge(now.Year, now.Day);
@@ -44,7 +46,8 @@ public static class Program
         {
             GetRunCommand(),
             GetBenchCommand(),
-            GetListCommand()
+            GetListCommand(),
+            GetDownloadCommand()
         }.Parse(args).Invoke();
     }
 
@@ -58,54 +61,61 @@ public static class Program
         builder.Run([day.ToString()]);
     }
 
-    private static readonly Argument<int> CommandRunYear = new("year")
+    private static readonly Argument<int> ArgumentYear = new("year")
     {
         Description = "AOC Year. Will default to this year when it's December.\n"+
                       "Required when it's not December.",
         DefaultValueFactory = _ => DateTime.Now.Month == 12 ? DateTime.Now.Year : -1
     };
-    private static readonly Argument<int> CommandRunDay = new("day")
+    private static readonly Argument<int> ArgumentDay = new("day")
     {
         Description = "AOC Challenge Day. Will default to today when it's December, and before the 26th.\n"+
                       "Required when it's not December, or it's after 25th December.",
         DefaultValueFactory = _ => DateTime.Now.Month == 12 && DateTime.Now.Day < 26 ? DateTime.Now.Day : -1
     };
+
+    private static Result<int, string> GetArgumentDay(ParseResult result)
+    {
+            var now = DateTime.Now;
+        var dayValue = result.GetValue(ArgumentDay);
+        if (dayValue > -1)
+        {
+            var requiredDay = result.GetRequiredValue(ArgumentDay);
+            return requiredDay < 1
+                ? "Day must be >= 1"
+                : requiredDay <= 25 ? requiredDay : "Day must be <= 25";
+        }
+
+        return now.Month != 12
+            ? "Must provide day since it's not December."
+            : now.Day < 26 ? now.Day : "Cannot assume day, since it's after the 25th.";
+    }
+
+    private static Result<int, string> GetArgumentYear(ParseResult result)
+    {
+        var now = DateTime.Now;
+        var yearValue = result.GetValue(ArgumentYear);
+
+        return yearValue > -1
+            ? result.GetRequiredValue(ArgumentYear) < 2024
+                ? Result.Failure<int, string>("Year must be >= 2024")
+                : Result.Success<int, string>(result.GetRequiredValue(ArgumentYear))
+            : now.Month == 12
+                ? Result.Success<int, string>(now.Year)
+                : "Cannot assume year since it's not December.";
+    }
+    
     private static Command GetRunCommand()
     {
         var command = new Command("run", "Run an AOC Solution. Input data is expected to be in \"./data/<year>/<day>.txt\"")
         {
-            CommandRunDay,
-            CommandRunYear
+            ArgumentDay,
+            ArgumentYear
         };
         command.SetAction(result =>
         {
-            var now = DateTime.Now;
-
-            var yearValue = result.GetValue(CommandRunYear);
-            var dayValue = result.GetValue(CommandRunDay);
-
-            Result<int, string> year = yearValue > -1
-                ? result.GetRequiredValue(CommandRunYear) < 2024
-                    ? Result.Failure<int, string>("Year must be >= 2024")
-                    : Result.Success<int, string>(result.GetRequiredValue(CommandRunYear))
-                : now.Month == 12
-                    ? Result.Success<int, string>(now.Year)
-                    : "Cannot assume year since it's not December.";
-            Result<int, string> day;
-            if (dayValue > -1)
-            {
-                var requiredDay = result.GetRequiredValue(CommandRunDay);
-                day = requiredDay < 1
-                    ? "Day must be >= 1"
-                    : requiredDay <= 25 ? requiredDay : "Day must be <= 25";
-            }
-            else
-            {
-                day = now.Month != 12
-                    ? "Must provide day since it's not December."
-                    : now.Day < 26 ? now.Day : "Cannot assume day, since it's after the 25th.";
-            }
-
+            var year = GetArgumentYear(result);
+            var day = GetArgumentDay(result);
             if (year.IsFailure)
             {
                 Console.Error.WriteLine("Cannot parse Year: " + year.Error);
@@ -122,20 +132,20 @@ public static class Program
         return command;
     }
 
-    private static readonly Option<int> CommandBenchYear = new("--year")
+    private static readonly Option<int> OptionBenchYear = new("--year")
     {
         Description = "AOC Year Filter. Will default to this year when it's December.\n"+
                       "Required when it's not December, or it's after December 25th.",
         Required = false
     };
-    private static readonly Option<List<string>> CommandBenchArgs = new("--args")
+    private static readonly Option<List<string>> OptionBenchArgs = new("--args")
     {
         Description = "Arguments for BenchmarkDotNet",
         Required = false,
         DefaultValueFactory = _ => [],
         AllowMultipleArgumentsPerToken = true
     };
-    private static readonly Option<bool> CommandBenchYearParallel = new("--parallel")
+    private static readonly Option<bool> OptionBenchYearParallel = new("--parallel")
     {
         Description = "Run all solutions for the \"--year\" value.",
         Required = false,
@@ -145,14 +155,14 @@ public static class Program
     {
         var command = new Command("bench")
         {
-            CommandBenchYear,
-            CommandBenchArgs,
-            CommandBenchYearParallel
+            OptionBenchYear,
+            OptionBenchArgs,
+            OptionBenchYearParallel
         };
         command.SetAction(result =>
         {
             var now = DateTime.Now;
-            var yearValue = result.GetValue(CommandBenchYear);
+            var yearValue = result.GetValue(OptionBenchYear);
             Result<int, string> year = yearValue > 0
                 ? yearValue >= 2024
                     ? Result.Success<int, string>(yearValue)
@@ -160,7 +170,7 @@ public static class Program
                 : now.Month == 12 && now.Day < 26
                     ? Result.Success<int, string>(now.Year)
                     : "Cannot assume year since it's not December (or it's after December 25th)";
-            var extraArgs = result.GetValue(CommandBenchArgs);
+            var extraArgs = result.GetValue(OptionBenchArgs);
             if (year.IsFailure)
             {
                 Console.Error.WriteLine("Cannot parse Year: " + year.Error);
@@ -172,7 +182,7 @@ public static class Program
                     Console.WriteLine("[BenchCommand] Assumed year: " + now.Year);
                 }
                 var types = GetTypes(year.Value);
-                if (result.GetValue(CommandBenchYearParallel))
+                if (result.GetValue(OptionBenchYearParallel))
                 {
                     types.Remove(typeof(TwentyTwentyFive.Day10)); // ignore 2025/10 since it's so fucking slow
                     AdventBenchmarkRunnerGeneric.SetupGlobal(types);
@@ -193,7 +203,7 @@ public static class Program
     private static Command GetListCommand()
     {
         var command = new Command("list");
-        command.SetAction(result =>
+        command.SetAction(_ =>
         {
             var sortedTypes = GetTypes()
                 .Select(e => new
@@ -215,6 +225,133 @@ public static class Program
             Console.WriteLine(head);
         });
         return command;
+    }
+    private static Command GetDownloadCommand()
+    {
+        var command = new Command("download")
+        {
+            ArgumentDay,
+            ArgumentYear
+        };
+        command.SetAction(DownloadCommandHandler);
+        return command;
+    }
+    private static void DownloadCommandHandler(ParseResult result)
+    {
+        var year = GetArgumentYear(result);
+        var day = GetArgumentDay(result);
+        if (year.IsFailure)
+        {
+            Console.Error.WriteLine("Cannot parse Year: " + year.Error);
+        }
+        if (day.IsFailure)
+        {
+            Console.Error.WriteLine("Cannot parse Day: " + year.Error);
+        }
+
+        if (year.IsFailure || day.IsFailure)
+        {
+            Environment.Exit(1);
+            return;
+        }
+        
+        var sessionToken = FindSessionToken();
+        
+        var cookieContainer = new CookieContainer();
+        const string aocEndpoint = "https://adventofcode.com";
+        cookieContainer.Add(new Uri(aocEndpoint), new Cookie("session", sessionToken));
+        using var handler = new HttpClientHandler();
+        handler.CookieContainer = cookieContainer;
+        handler.UseCookies = true;
+
+        // ReSharper disable once ShortLivedHttpClient
+        using var client = new HttpClient(handler);
+        var url = $"{aocEndpoint}/{year.Value}/day/{day.Value}/input";
+        var request = new HttpRequestMessage
+        {
+            RequestUri = new Uri(url, UriKind.Absolute),
+            Method = HttpMethod.Get
+        };
+        
+        var header = new ProductHeaderValue("katedotpet.AdventOfCode.Runner", "1.0.0.0");
+        var userAgent = new ProductInfoHeaderValue(header);
+        request.Headers.UserAgent.Add(userAgent);
+
+        var response = client.Send(request);
+        var responseText = response.Content.ReadAsStringAsync().Result;
+        if (!response.IsSuccessStatusCode)
+        {
+            Console.Error.WriteLine(
+                string.Empty.PadLeft(20, '-') + " Begin Response text" +
+                Environment.NewLine + responseText + Environment.NewLine +
+                string.Empty.PadLeft(20, '-') + " End Response text");
+            Console.Error.WriteLine($"Failed to get input for Year={year.Value},Day={day.Value} (status code: {(int)response.StatusCode})");
+            Environment.Exit(1);
+            return;
+        }
+
+        var directory = "./data/" + year.Value;
+        if (!Directory.Exists("./data"))
+        {
+            Directory.CreateDirectory("./data");
+            Console.WriteLine("Created directory: ./data");
+        }
+        if (!Directory.Exists(directory))
+        {
+            Directory.CreateDirectory(directory);
+            Console.WriteLine("Created directory: " + directory);
+        }
+        var filename = $"{directory}/{day.Value}.txt";
+        File.WriteAllText(filename, responseText);
+        var fileSize = new FileInfo(filename).Length;
+        Console.WriteLine($"Wrote {NeoSmart.PrettySize.PrettySize.Bytes(fileSize)} to file: {filename}");
+    }
+
+    private static string FindSessionToken()
+    {
+        const string eKey = "AOC_SESSION";
+        const string sessionEquals = "session=";
+        var eValue = Environment.GetEnvironmentVariable(eKey);
+        if (eValue?.Trim().StartsWith(sessionEquals, StringComparison.OrdinalIgnoreCase) == true)
+        {
+            eValue = eValue.Trim()[sessionEquals.Length..];
+        }
+
+        if (!string.IsNullOrWhiteSpace(eValue))
+        {
+            Console.WriteLine($"[{nameof(FindSessionToken)}] Got environment variable: {eKey}");
+            return eValue;
+        }
+
+        var filenames = new[]
+        {
+            ".aoc-session",
+            ".aoc-cookie",
+            ".aoc-api-key"
+        };
+
+        foreach (var filename in filenames)
+        {
+            if (File.Exists(filename))
+            {
+                var value = File.ReadAllText(filename);
+                if (value.Trim().StartsWith(sessionEquals, StringComparison.OrdinalIgnoreCase))
+                {
+                    value = value.Trim()[sessionEquals.Length..];
+                }
+
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    Console.WriteLine($"[{nameof(FindSessionToken)}] Got value from file: {filename}");
+                    return value;
+                }
+            }
+        }
+
+        throw new InvalidOperationException(
+            $"Could not find Advent of Code Session Token in environment variable {eKey} or in any of the following files;\n" +
+            string.Join("\n", filenames));
+
     }
     public static ICollection<Type> GetTypes(int? yearFilter = null)
     {
