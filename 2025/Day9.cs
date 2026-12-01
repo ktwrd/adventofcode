@@ -15,7 +15,7 @@ public class Day9 : IDayHandler
             var s = content[i].Split(',');
             points[i] = new(int.Parse(s[0]), int.Parse(s[1]));
         }
-        var pointsEdges = points.GetEdges();
+        var pointsEdges = points.GetEdges().ToArray();
         foreach (var items in points.SelectMany(ip => points
                 .Where(jp => jp != ip)
                 .Select(jp =>
