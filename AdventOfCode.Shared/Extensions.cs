@@ -51,6 +51,7 @@ public static class Extensions
 
     public static IEnumerable<IEnumerable<T>> Permute<T>(this IEnumerable<T> sequence)
 {
+    // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
     if (sequence == null)
     {
         yield break;
@@ -69,7 +70,7 @@ public static class Extensions
         foreach (var startingElement in list)
         {
             var index = startingElementIndex;
-            var remainingItems = list.Where((e, i) => i != index);
+            var remainingItems = list.Where((_, i) => i != index);
 
             foreach (var permutationOfRemainder in remainingItems.Permute())
             {

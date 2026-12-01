@@ -9,6 +9,7 @@
     <PublishAot>false</PublishAot>
     <Copyright>Copyright (c) Kate Ward (kate@dariox.club, https://kate.pet)</Copyright>
     <RepositoryUrl>https://github.com/ktwrd/adventofcode</RepositoryUrl>
+    <RunWorkingDirectory>$(MSBuildProjectDirectory)</RunWorkingDirectory>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +23,10 @@
     <ProjectReference Include="..\2024-new\AdventOfCode.2024.csproj" />
     <ProjectReference Include="..\2025\AdventOfCode.2025.csproj" />
     <ProjectReference Include="..\2026\AdventOfCode.2026.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NeoSmart.PrettySize" Version="3.1.1" />
   </ItemGroup>
 
 </Project>

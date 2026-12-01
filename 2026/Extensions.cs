@@ -23,6 +23,7 @@
  */
 
 using AdventOfCode.Y2026;
+// ReSharper disable CheckNamespace
 
 namespace AdventOfCode;
 

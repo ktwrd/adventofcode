@@ -23,6 +23,7 @@
  */
 using System.Reflection;
 using BenchmarkDotNet.Attributes;
+// ReSharper disable UnusedAutoPropertyAccessor.Global
 
 namespace AdventOfCode.Runner;
 
@@ -74,6 +75,7 @@ public class AdventBenchmarkRunnerGeneric
         var type = Program.GetTypes(Year).FirstOrDefault(e =>
         {
             var a = e.GetCustomAttribute<AdventAttribute>();
+            // ReSharper disable once ConstantConditionalAccessQualifier
             return a?.Year == Year && a?.Day == Day;
         }) ?? throw new InvalidOperationException($"Could not find type for Year {Year} and Day {Day}");
 

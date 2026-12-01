@@ -399,3 +399,9 @@ FodyWeavers.xsd
 # JetBrains
 .idea
 *.txt
+
+# misc
+*.lscache
+.aoc-session
+.aoc-cookie
+.aoc-api-key

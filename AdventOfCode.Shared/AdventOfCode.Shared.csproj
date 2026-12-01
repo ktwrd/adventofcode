@@ -6,10 +6,9 @@
     <Nullable>enable</Nullable>
     <RootNamespace>AdventOfCode</RootNamespace>
     <Authors>Kate Ward &lt;kate@dariox.club&gt;</Authors>
-    <Copyright>2022-2025</Copyright>
+    <Copyright>2022-2026</Copyright>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
-    <IsAotCompatible>true</IsAotCompatible>
 
     <AssemblyVersion>1.0.0</AssemblyVersion>
     <Version>$(AssemblyVersion)</Version>
@@ -28,7 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.16.0-nightly.20261026.660" />
+    <PackageReference Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
     <PackageReference Include="CSharpFunctionalExtensions" Version="3.7.0" />
     <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
     <PackageReference Include="NeoSmart.PrettySize" Version="3.1.1" />

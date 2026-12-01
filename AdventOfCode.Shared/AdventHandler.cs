@@ -21,12 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-using BenchmarkDotNet.Configs;
-using BenchmarkDotNet.Order;
-using BenchmarkDotNet.Reports;
-using BenchmarkDotNet.Running;
 using NeoSmart.PrettySize;
-using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
@@ -46,6 +41,7 @@ public class AdventHandler
         }
     }
 
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global
     public DirectoryInfo DataDirectory { get; private set; }
     public IReadOnlyList<AdventRegisteredType> RegisteredTypes { get; private set; }
 

@@ -32,8 +32,7 @@ public class Day1 : IDayHandler
         var dict = new Dictionary<int, int>();
         foreach (var value in data.Where(e => !string.IsNullOrWhiteSpace(e)).Select(int.Parse))
         {
-            if (dict.ContainsKey(value)) dict[value] += 1;
-            else dict[value] = 1;
+            if (!dict.TryAdd(value, 1)) dict[value] += 1;
         }
 
         var dat = dict.OrderBy(e => e.Value).Select(e => e.Key).ToArray();
@@ -46,7 +45,7 @@ public class Day1 : IDayHandler
             if (p1.HasValue) p1 = p1.Value * dat[^i];
             else p1 = dat[^i];
         }
-        partOne = p1;
-        partTwo = p2;
+        partOne = p1!;
+        partTwo = p2!;
     }
 }
