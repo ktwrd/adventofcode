@@ -35,15 +35,14 @@ public class Day4 : IDayHandler
                         for (int i = 0; i < 9; i++)
                         {
                             if (i == 4) continue;
-                            int im = i % 3;
                             var ry = i < 3 ? -1 : i < 6 ? 0 : 1;
                             var py = ry + y;
                             if (py < 0 || py >= height) continue;
 
+                            int im = i % 3;
                             var rx = im == 0 ? -1 : im == 2 ? 1 : 0;
                             var px = rx + x;
                             if (px < 0 || px >= width) continue;
-
                             if (memory[py][px]) rollCount++;
                         }
                         if (rollCount < 4)
