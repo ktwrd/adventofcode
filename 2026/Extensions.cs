@@ -21,7 +21,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 using AdventOfCode.Y2026;
 // ReSharper disable CheckNamespace
 
@@ -33,7 +32,7 @@ public static class Extensions2026
         where T : ICollection<Type>
     {
         types.Add(typeof(Day1));
-        // types.Add(typeof(Day2));
+        types.Add(typeof(Day2));
         // types.Add(typeof(Day3));
         // types.Add(typeof(Day4));
         // types.Add(typeof(Day5));
