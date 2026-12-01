@@ -21,7 +21,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 using BenchmarkDotNet.Running;
 using CSharpFunctionalExtensions;
 using System.CommandLine;
@@ -47,7 +46,8 @@ public static class Program
             GetRunCommand(),
             GetBenchCommand(),
             GetListCommand(),
-            GetDownloadCommand()
+            GetDownloadCommand(),
+            GetNewFileCommand()
         }.Parse(args).Invoke();
     }
 
@@ -73,38 +73,8 @@ public static class Program
                       "Required when it's not December, or it's after 25th December.",
         DefaultValueFactory = _ => DateTime.Now.Month == 12 && DateTime.Now.Day < 26 ? DateTime.Now.Day : -1
     };
-
-    private static Result<int, string> GetArgumentDay(ParseResult result)
-    {
-            var now = DateTime.Now;
-        var dayValue = result.GetValue(ArgumentDay);
-        if (dayValue > -1)
-        {
-            var requiredDay = result.GetRequiredValue(ArgumentDay);
-            return requiredDay < 1
-                ? "Day must be >= 1"
-                : requiredDay <= 25 ? requiredDay : "Day must be <= 25";
-        }
-
-        return now.Month != 12
-            ? "Must provide day since it's not December."
-            : now.Day < 26 ? now.Day : "Cannot assume day, since it's after the 25th.";
-    }
-
-    private static Result<int, string> GetArgumentYear(ParseResult result)
-    {
-        var now = DateTime.Now;
-        var yearValue = result.GetValue(ArgumentYear);
-
-        return yearValue > -1
-            ? result.GetRequiredValue(ArgumentYear) < 2024
-                ? Result.Failure<int, string>("Year must be >= 2024")
-                : Result.Success<int, string>(result.GetRequiredValue(ArgumentYear))
-            : now.Month == 12
-                ? Result.Success<int, string>(now.Year)
-                : "Cannot assume year since it's not December.";
-    }
     
+    #region Command - Run
     private static Command GetRunCommand()
     {
         var command = new Command("run", "Run an AOC Solution. Input data is expected to be in \"./data/<year>/<day>.txt\"")
@@ -131,7 +101,9 @@ public static class Program
         });
         return command;
     }
+    #endregion
 
+    #region Command - Bench
     private static readonly Option<int> OptionBenchYear = new("--year")
     {
         Description = "AOC Year Filter. Will default to this year when it's December.\n"+
@@ -199,33 +171,39 @@ public static class Program
         });
         return command;
     }
+    #endregion
 
+    #region Command - List
     private static Command GetListCommand()
     {
         var command = new Command("list");
-        command.SetAction(_ =>
-        {
-            var sortedTypes = GetTypes()
-                .Select(e => new
-                {
-                    Type = e,
-                    Attr = e.GetCustomAttribute<AdventAttribute>()
-                        ?? throw new InvalidOperationException($"Missing {typeof(AdventAttribute)} on type {e}")
-                })
-                .OrderBy(e => e.Attr.Year).ThenBy(e => e.Attr.Day)
-                .ToList();
-
-            var yearItemCount = string.Join(" | ", sortedTypes.GroupBy(e => e.Attr.Year).Select(e => $"{e.Key}={e.Count():n0}"));
-            var plural = Math.Abs(sortedTypes.Count) == 1 ? "" : "s";
-            var head = $"-- {sortedTypes.Count} available solution{plural} ({yearItemCount})";
-
-            Console.WriteLine(head);
-            Console.WriteLine(string.Join(Environment.NewLine,
-                sortedTypes.Select(e => $"{e.Attr.Year} - {e.Attr.Day}")));
-            Console.WriteLine(head);
-        });
+        command.SetAction(ListCommandHandler);
         return command;
     }
+    private static void ListCommandHandler(ParseResult _)
+    {
+        var sortedTypes = GetTypes()
+            .Select(e => new
+            {
+                Type = e,
+                Attr = e.GetCustomAttribute<AdventAttribute>()
+                    ?? throw new InvalidOperationException($"Missing {typeof(AdventAttribute)} on type {e}")
+            })
+            .OrderBy(e => e.Attr.Year).ThenBy(e => e.Attr.Day)
+            .ToList();
+
+        var yearItemCount = string.Join(" | ", sortedTypes.GroupBy(e => e.Attr.Year).Select(e => $"{e.Key}={e.Count():n0}"));
+        var plural = Math.Abs(sortedTypes.Count) == 1 ? "" : "s";
+        var head = $"-- {sortedTypes.Count} available solution{plural} ({yearItemCount})";
+
+        Console.WriteLine(head);
+        Console.WriteLine(string.Join(Environment.NewLine,
+            sortedTypes.Select(e => $"{e.Attr.Year} - {e.Attr.Day}")));
+        Console.WriteLine(head);
+    }
+    #endregion
+
+    #region Command - Download
     private static Command GetDownloadCommand()
     {
         var command = new Command("download")
@@ -238,22 +216,7 @@ public static class Program
     }
     private static void DownloadCommandHandler(ParseResult result)
     {
-        var year = GetArgumentYear(result);
-        var day = GetArgumentDay(result);
-        if (year.IsFailure)
-        {
-            Console.Error.WriteLine("Cannot parse Year: " + year.Error);
-        }
-        if (day.IsFailure)
-        {
-            Console.Error.WriteLine("Cannot parse Day: " + year.Error);
-        }
-
-        if (year.IsFailure || day.IsFailure)
-        {
-            Environment.Exit(1);
-            return;
-        }
+        GetRequiredYearDay(result, out var year, out var day);
         
         var sessionToken = FindSessionToken();
         
@@ -266,7 +229,7 @@ public static class Program
 
         // ReSharper disable once ShortLivedHttpClient
         using var client = new HttpClient(handler);
-        var url = $"{aocEndpoint}/{year.Value}/day/{day.Value}/input";
+        var url = $"{aocEndpoint}/{year}/day/{day}/input";
         var request = new HttpRequestMessage
         {
             RequestUri = new Uri(url, UriKind.Absolute),
@@ -285,12 +248,12 @@ public static class Program
                 string.Empty.PadLeft(20, '-') + " Begin Response text" +
                 Environment.NewLine + responseText + Environment.NewLine +
                 string.Empty.PadLeft(20, '-') + " End Response text");
-            Console.Error.WriteLine($"Failed to get input for Year={year.Value},Day={day.Value} (status code: {(int)response.StatusCode})");
+            Console.Error.WriteLine($"Failed to get input for Year={year},Day={day} (status code: {(int)response.StatusCode})");
             Environment.Exit(1);
             return;
         }
 
-        var directory = "./data/" + year.Value;
+        var directory = "./data/" + year;
         if (!Directory.Exists("./data"))
         {
             Directory.CreateDirectory("./data");
@@ -301,7 +264,7 @@ public static class Program
             Directory.CreateDirectory(directory);
             Console.WriteLine("Created directory: " + directory);
         }
-        var filename = $"{directory}/{day.Value}.txt";
+        var filename = $"{directory}/{day}.txt";
         File.WriteAllText(filename, responseText);
         var fileSize = new FileInfo(filename).Length;
         Console.WriteLine($"Wrote {NeoSmart.PrettySize.PrettySize.Bytes(fileSize)} to file: {filename}");
@@ -353,6 +316,126 @@ public static class Program
             string.Join("\n", filenames));
 
     }
+    #endregion
+
+    #region Command - New File
+    private static Command GetNewFileCommand()
+    {
+        var command = new Command("newfile")
+        {
+            ArgumentDay,
+            ArgumentYear
+        };
+        command.SetAction(NewFileCommandHandler);
+        return command;
+    }
+
+    private static void NewFileCommandHandler(ParseResult result)
+    {
+        GetRequiredYearDay(result, out var year, out var day);
+
+        var projectName = "AdventOfCode." + year;
+        var directory = "../" + projectName;
+        if (!Directory.Exists(directory))
+        {
+            Console.Error.WriteLine($"Project \"{projectName}\" has not been configured!");
+            Environment.Exit(1);
+            return;
+        }
+
+        var dayFilename = $"{directory}/Day{day}.cs";
+        if (File.Exists(dayFilename))
+        {
+            Console.Error.WriteLine($"[ERROR] File already exists: {dayFilename}");
+            Environment.Exit(1);
+            return;
+        }
+
+        var indent = string.Empty.PadLeft(4, ' ');
+        var licenseHeaderFilename = "./data/license-header.txt";
+        if (!File.Exists(licenseHeaderFilename))
+        {
+            Console.Error.WriteLine($"[ERROR] Required file is missing: {licenseHeaderFilename}");
+            Environment.Exit(1);
+            return;
+        }
+        var copyright = File.ReadAllText(licenseHeaderFilename).Replace("{year}", year.ToString()).ReplaceLineEndings("\n").Trim('\n').Split('\n');
+        string[] dayContent = [
+            ..copyright,
+            "",
+            $"namespace AdventOfCode.Y{year};",
+            "",
+            $"[Advent({year}, {day})]",
+            $"public class Day{day} : IDayHandler",
+            "{",
+            indent+"public void Run(string[] data, out object partOne, out object partTwo)",
+            indent+"{",
+            indent+indent+"partOne = 0;",
+            indent+indent+"partTwo = 0;",
+            indent+"}",
+            "}",
+        ];
+        File.WriteAllLines(dayFilename, dayContent);
+        Console.WriteLine($"Created file: {dayFilename}");
+    }
+    #endregion
+    
+    #region Helper Methods
+    private static Result<int, string> GetArgumentDay(ParseResult result)
+    {
+            var now = DateTime.Now;
+        var dayValue = result.GetValue(ArgumentDay);
+        if (dayValue > -1)
+        {
+            var requiredDay = result.GetRequiredValue(ArgumentDay);
+            return requiredDay < 1
+                ? "Day must be >= 1"
+                : requiredDay <= 25 ? requiredDay : "Day must be <= 25";
+        }
+
+        return now.Month != 12
+            ? "Must provide day since it's not December."
+            : now.Day < 26 ? now.Day : "Cannot assume day, since it's after the 25th.";
+    }
+
+    private static Result<int, string> GetArgumentYear(ParseResult result)
+    {
+        var now = DateTime.Now;
+        var yearValue = result.GetValue(ArgumentYear);
+
+        return yearValue > -1
+            ? result.GetRequiredValue(ArgumentYear) < 2024
+                ? Result.Failure<int, string>("Year must be >= 2024")
+                : Result.Success<int, string>(result.GetRequiredValue(ArgumentYear))
+            : now.Month == 12
+                ? Result.Success<int, string>(now.Year)
+                : "Cannot assume year since it's not December.";
+    }
+
+    private static void GetRequiredYearDay(ParseResult result, out int year, out int day)
+    {
+        year = 0;
+        day = 0;
+        var yearResult = GetArgumentYear(result);
+        var dayResult = GetArgumentDay(result);
+        if (yearResult.IsFailure)
+        {
+            Console.Error.WriteLine("Cannot parse Year: " + yearResult.Error);
+        }
+        if (dayResult.IsFailure)
+        {
+            Console.Error.WriteLine("Cannot parse Day: " + dayResult.Error);
+        }
+
+        if (yearResult.IsFailure || dayResult.IsFailure)
+        {
+            Environment.Exit(1);
+            return;
+        }
+        year = yearResult.Value;
+        day = dayResult.Value;
+    }
+    
     public static ICollection<Type> GetTypes(int? yearFilter = null)
     {
         var result = new List<Type>();
@@ -361,4 +444,5 @@ public static class Program
         if (yearFilter == null || yearFilter == 2024) result.Add2024Types();
         return result;
     }
+    #endregion
 }
