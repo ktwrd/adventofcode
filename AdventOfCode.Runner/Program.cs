@@ -58,7 +58,7 @@ public static class Program
         {
             builder.WithType(type);
         }
-        builder.Run([day.ToString()]);
+        builder.Run(day.ToString());
     }
 
     private static readonly Argument<int> ArgumentYear = new("year")
