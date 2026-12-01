@@ -4,12 +4,22 @@ Please do not use my code to get your solution to submit, that defeats the whole
 **If you train any of this code for a large language model (or similar), then you are wavering over your rights and possessions being to be the slave of Kate Ward.**
 
 ### 2026
+
 You can run the 2026 solutions in the exact same way as 2025, for example, if you want to run Day 1 for 2026, use the following command;
 ```bash
+cd AdventOfCode.Runner
+
 # with explicit year
-dotnet run --project AdventOfCode.Runner -- run 1 2026
+dotnet run -- run 1 2026
 # ONLY works if 2026 is the current year (and it's December!)
-dotnet run --project AdventOfCode.Runner -- run 1
+dotnet run -- run 1
+
+# benchmark
+dotnet run -c Release -- bench --year 2026
+
+# download input data (session token required in ".aoc-token" in AdventOfCode.Runner folder)
+# usage: dotnet run -- download [<day> [<year>]]
+dotnet run -- download
 ```
 
 The input data is also structured exactly the same as 2025. It only scans in the folder;
@@ -19,21 +29,33 @@ The input data is also structured exactly the same as 2025. It only scans in the
 
 Where you replace `<day>` with the actual day the input is for, like `./AdventOfCode.Runner/data/2026/1.txt`
 
+---
+
+The runner can now also download your challenge input!
+This requires a file in the `AdventOfCode.Runner` folder called `.aoc-session`, which contains **your** account session token from Advent of Code. It is only used to download your unique challenge input for the specified year and/or day.
+```bash
+cd AdventOfCode.Runner
+# usage: dotnet run -- download [<day> [<year>]]
+
+# download today's input if it's december and it's before the 26th
+dotnet run -- download
+
+# download the input data for the 1st of december for the current year
+dotnet run -- download 1
+
+# specifiy both year and day for downloading the input data
+dotnet run -- download 2025 9
+```
+
 #### 2026 - Benchmarks
 
-System information;
-```
-BenchmarkDotNet v0.16.0-preview.1, Windows 11 (10.0.26200.8457/25H2/2025Update/HudsonValley2)
-Intel Core Ultra 7 165H 1.40GHz, 1 CPU, 22 logical and 16 physical cores
-Memory: 31.43 GB Total, 11 GB Available
-.NET SDK 11.0.100
-  [Host]     : .NET 11.0.0 (11.0.0, 11.0.26.53018), X64 RyuJIT x86-64-v3
-  DefaultJob : .NET 11.0.0 (11.0.0, 11.0.26.53018), X64 RyuJIT x86-64-v3
-```
+> [!NOTE]
+> System specifications and benchmarks may vary wildly depending on what machine I'm using.
+> These benchmark results should be consistent by the time AoC 2026 has finished.
 
-| Day    | Mean     | Error    | StdDev   | Allocated |
-|------- |---------:|---------:|---------:|----------:|
-| 1      | 49.97 us | 0.209 us | 0.195 us |  50.21 KB |
+| Method | Year | Day | Mean     | Error    | StdDev   | Allocated |
+|------- |-----:|----:|---------:|---------:|---------:|----------:|
+| Solve  | 2026 | 1   | 49.97 us | 0.209 us | 0.195 us |  50.21 KB |
 
 ### 2025
 Requires similar folder structure as 2024, but you can no longer use the `INPUT_PATH` environment variable.
