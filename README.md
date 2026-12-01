@@ -21,7 +21,19 @@ Where you replace `<day>` with the actual day the input is for, like `./AdventOf
 
 #### 2026 - Benchmarks
 
-TBA
+System information;
+```
+BenchmarkDotNet v0.16.0-preview.1, Windows 11 (10.0.26200.8457/25H2/2025Update/HudsonValley2)
+Intel Core Ultra 7 165H 1.40GHz, 1 CPU, 22 logical and 16 physical cores
+Memory: 31.43 GB Total, 11 GB Available
+.NET SDK 11.0.100
+  [Host]     : .NET 11.0.0 (11.0.0, 11.0.26.53018), X64 RyuJIT x86-64-v3
+  DefaultJob : .NET 11.0.0 (11.0.0, 11.0.26.53018), X64 RyuJIT x86-64-v3
+```
+
+| Day    | Mean     | Error    | StdDev   | Allocated |
+|------- |---------:|---------:|---------:|----------:|
+| 1      | 49.97 us | 0.209 us | 0.195 us |  50.21 KB |
 
 ### 2025
 Requires similar folder structure as 2024, but you can no longer use the `INPUT_PATH` environment variable.

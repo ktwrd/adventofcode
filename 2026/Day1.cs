@@ -29,7 +29,26 @@ public class Day1 : IDayHandler
 {
     public void Run(string[] data, out object partOne, out object partTwo)
     {
-        partOne = 0;
-        partTwo = 0;
+        var dict = new Dictionary<int, int>();
+        foreach (var value in data.Where(e => !string.IsNullOrWhiteSpace(e)).Select(int.Parse))
+        {
+            if (dict.ContainsKey(value)) dict[value] += 1;
+            else dict[value] = 1;
+        }
+
+        int? p1 = null;
+        foreach (var p in dict.OrderByDescending(e => e.Value).Take(3).Select(e => e.Key))
+        {
+            if (p1.HasValue) p1 = p1.Value * p;
+            else p1 = p;
+        }
+        partOne = p1;
+        int? p2 = null;
+        foreach (var p in dict.OrderBy(e => e.Value).Take(3).Select(e => e.Key))
+        {
+            if (p2.HasValue) p2 = p2.Value * p;
+            else p2 = p;
+        }
+        partTwo = p2;
     }
 }
