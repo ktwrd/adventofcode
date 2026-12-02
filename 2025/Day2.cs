@@ -3,11 +3,10 @@ namespace AdventOfCode.TwentyTwentyFive;
 [Advent(2025, 2)]
 public class Day2 : IDayHandler
 {
-    public void Run(string[] contentL, out object partOneS, out object partTwoS)
+    public void Run(string[] contentL, out long partOne, out long partTwo)
     {
         var content = contentL[0].Trim().Split(',');
-        long partOne = 0;
-        long partTwo = 0;
+        partOne = partTwo = 0;
         for (int i = 0; i < content.Length; i++)
         {
             var o = content[i].IndexOf('-');
@@ -27,7 +26,5 @@ public class Day2 : IDayHandler
                 }
             }
         }
-        partOneS = partOne;
-        partTwoS = partTwo;
     }
 }

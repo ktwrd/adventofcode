@@ -27,7 +27,7 @@ namespace AdventOfCode.Y2026;
 [Advent(2026, 1)]
 public class Day1 : IDayHandler
 {
-    public void Run(string[] data, out object partOne, out object partTwo)
+    public void Run(string[] data, out long partOne, out long partTwo)
     {
         var dat = data
             .Select(int.Parse)
@@ -36,14 +36,12 @@ public class Day1 : IDayHandler
             .Select(e => e.Key)
             .ToArray()
             .AsSpan();
-        int p1 = 1;
-        int p2 = 1;
+        partOne = 1;
+        partTwo = 1;
         for (int i = 1; i <= 3; i++)
         {
-            p2 *= dat[i-1];
-            p1 *= dat[^i];
+            partOne *= dat[i-1];
+            partTwo *= dat[^i];
         }
-        partOne = p1;
-        partTwo = p2;
     }
 }

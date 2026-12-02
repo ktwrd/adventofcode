@@ -3,10 +3,10 @@ namespace AdventOfCode.TwentyTwentyFive;
 [Advent(2025, 12)]
 public class Day12 : IDayHandler
 {
-    public void Run(string[] content, out object partOne, out object partTwo)
+    public void Run(string[] content, out long partOne, out long partTwo)
     {
+        partOne = partTwo = 0;
         var partIndex = 0;
-        var result = 0;
 
         var parts = new byte[content.Count(e => e.EndsWith(':'))];
         var lastWhitespace = content.LastIndexOf("");
@@ -61,12 +61,9 @@ public class Day12 : IDayHandler
                     .Sum();
                 if (a >= s)
                 {
-                    result++;
+                    partOne++;
                 }
             }
         }
-
-        partOne = result;
-        partTwo = "happy holidays :3";
     }
 }

@@ -28,5 +28,5 @@ namespace AdventOfCode;
 /// </summary>
 public interface IDayHandler
 {
-    public void Run(string[] content, out object partOne, out object partTwo);
+    public void Run(string[] content, out long partOne, out long partTwo);
 }

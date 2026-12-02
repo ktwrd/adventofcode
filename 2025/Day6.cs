@@ -6,7 +6,7 @@ namespace AdventOfCode.TwentyTwentyFive;
 public class Day6 : IDayHandler
 {
     const char cSpace = ' ';
-    public void Run(string[] content, out object partOne, out object partTwo)
+    public void Run(string[] content, out long partOne, out long partTwo)
     {
         var operations = content[^1].Split(cSpace)
             .Where(e => !string.IsNullOrWhiteSpace(e))

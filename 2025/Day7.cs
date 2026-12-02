@@ -3,10 +3,10 @@ namespace AdventOfCode.TwentyTwentyFive;
 [Advent(2025, 7)]
 public class Day7 : IDayHandler
 {
-    public void Run(string[] content, out object partOne, out object partTwo)
+    public void Run(string[] content, out long partOne, out long partTwo)
     {
+        partOne = partTwo = 0;
         var width = content[0].Length;
-        var ret = 0;
         var startX = content[0].IndexOf('S');
         var p1b = new HashSet<int>()
         {
@@ -25,7 +25,7 @@ public class Day7 : IDayHandler
                 {
                     b.Add(i - 1);
                     b.Add(i + 1);
-                    ret++;
+                    partOne++;
                 } else b.Add(i);
             }
             p1b = b;
@@ -41,7 +41,6 @@ public class Day7 : IDayHandler
             }
             p2b = nb;
         }
-        partOne = ret;
         partTwo = p2b.Sum();
     }
 }

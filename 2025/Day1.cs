@@ -3,7 +3,7 @@
 [Advent(2025, 1)]
 public class Day1 : IDayHandler
 {
-    public void Run(string[] data, out object partOne, out object partTwo)
+    public void Run(string[] data, out long partOne, out long partTwo)
     {
         var value = 50;
         ushort zero = 0;

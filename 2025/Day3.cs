@@ -3,7 +3,7 @@ namespace AdventOfCode.TwentyTwentyFive;
 [Advent(2025, 3)]
 public class Day3 : IDayHandler
 {
-    public void Run(string[] content, out object partOne, out object partTwo)
+    public void Run(string[] content, out long partOne, out long partTwo)
     {
         partOne = Calc(ref content, 2);
         partTwo = Calc(ref content, 12);

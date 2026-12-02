@@ -3,12 +3,11 @@ namespace AdventOfCode.TwentyTwentyFive;
 [Advent(2025, 5)]
 public class Day5 : IDayHandler
 {
-    public void Run(string[] content, out object partOneS, out object partTwoS)
+    public void Run(string[] content, out long partOne, out long partTwo)
     {
         var rangeCount = content.IndexOf("");
         var ranges = new RangeItem[rangeCount];
-        ushort partOne = 0;
-        long partTwo = 0;
+        partOne = partTwo = 0;
         long p2c = -1;
 
         for (int i = 0; i < content.Length; i++)
@@ -46,9 +45,6 @@ public class Day5 : IDayHandler
             if (ranges[i].End > p2c)
                 p2c = ranges[i].End;
         }
-
-        partOneS = partOne;
-        partTwoS = partTwo;
     }
     internal struct RangeItem(long start, long end)
     {

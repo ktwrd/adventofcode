@@ -5,7 +5,7 @@ namespace AdventOfCode.TwentyTwentyFive;
 [Advent(2025, 9)]
 public class Day9 : IDayHandler
 {
-    public void Run(string[] content, out object partOne, out object partTwo)
+    public void Run(string[] content, out long partOne, out long partTwo)
     {
         var points = new QPoint[content.Length];
         long? p1best = null;

@@ -64,7 +64,7 @@ public class AdventBenchmarkRunnerGeneric
     }
     
     [Benchmark]
-    public (string, string) Solve()
+    public (long, long) Solve()
     {
         if (_puzzle == null)
         {
@@ -72,7 +72,7 @@ public class AdventBenchmarkRunnerGeneric
         }
 
         _puzzle.Run(_rawInput, out var p1, out var p2);
-        return (p1.ToString() ?? string.Empty, p2.ToString() ?? string.Empty);
+        return (p1, p2);
     }
 
     public static IEnumerable<int> YearValues { get; set; } = [];

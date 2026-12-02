@@ -3,7 +3,7 @@ namespace AdventOfCode.TwentyTwentyFive;
 [Advent(2025, 11)]
 public class Day11 : IDayHandler
 {
-    public void Run(string[] content, out object partOne, out object partTwo)
+    public void Run(string[] content, out long partOne, out long partTwo)
     {
         ServerRack[] racks = [..content.Select(e => new ServerRack(e))];
         partOne = SolvePartOne(ref racks);

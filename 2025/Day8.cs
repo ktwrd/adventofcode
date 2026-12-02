@@ -3,8 +3,9 @@ namespace AdventOfCode.TwentyTwentyFive;
 [Advent(2025, 8)]
 public class Day8 : IDayHandler
 {
-    public void Run(string[] content, out object partOne, out object partTwo)
+    public void Run(string[] content, out long partOne, out long partTwo)
     {
+        partOne = partTwo = 0;
         var points = content.Select(QVector3.Parse).ToArray();
 
         var distanceDict = new DefaultDictionary<long, HashSet<(QVector3 From, QVector3 To)>>(
@@ -29,8 +30,6 @@ public class Day8 : IDayHandler
 
         var doingPartOne = true;
         var doingPartTwo = true;
-        long partOneValue = 0;
-        long partTwoValue = 0;
 
         foreach (var distance in distanceDictKeys)
         {
@@ -39,12 +38,12 @@ public class Day8 : IDayHandler
                 var r = calcSet.Union(a, b);
                 if (doingPartOne && ++partOneConnected >= 1000)
                 {
-                    partOneValue = FinishPartOne(ref partOneSizes, ref calcSet, ref points);
+                    partOne = FinishPartOne(ref partOneSizes, ref calcSet, ref points);
                     doingPartOne = false;
                 }
                 if (doingPartTwo && r && ++partTwoSuccess == requiredUnions)
                 {
-                    partTwoValue = (long)a.X * b.X;
+                    partTwo = (long)a.X * b.X;
                     doingPartTwo = false;
                 }
                 if (!doingPartOne && !doingPartTwo) break;
@@ -54,15 +53,12 @@ public class Day8 : IDayHandler
         
         if (doingPartOne)
         {
-            partOneValue = FinishPartOne(ref partOneSizes, ref calcSet, ref points);
+            partOne = FinishPartOne(ref partOneSizes, ref calcSet, ref points);
         }
         if (doingPartTwo)
         {
             throw new InvalidOperationException();
         }
-        partOne = partOneValue;
-        partTwo = partTwoValue;
-
     }
     private static long FinishPartOne(
         ref DefaultDictionary<QVector3, int> sizes,

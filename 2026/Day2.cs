@@ -31,7 +31,7 @@ namespace AdventOfCode.Y2026;
 [Advent(2026, 2)]
 public class Day2 : IDayHandler
 {
-    public void Run(string[] data, out object partOne, out object partTwo)
+    public void Run(string[] data, out long partOne, out long partTwo)
     {
         // the same span is used across both parts of day 2
         // as to reduce memory allocation, and increase performance
@@ -50,9 +50,7 @@ public class Day2 : IDayHandler
         // program is all the values in the input, but the chars are converted to their integer counterparts
         // r = 0, o = 1, etc...
         for (int i = 0; i < program.Length; i++) program[i] = WaypointIndex[data[0][i]];
-        ComputeBoth(program, out int p1, out int p2);
-        partOne = p1;
-        partTwo = p2;
+        ComputeBoth(program, out partOne, out partTwo);
         // partOne = ComputeProgram(program);
         // partTwo = ComputeP2(program);
     }

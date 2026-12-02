@@ -5,7 +5,7 @@ namespace AdventOfCode.TwentyTwentyFive;
 [Advent(2025, 4)]
 public class Day4 : IDayHandler
 {
-    public void Run(string[] contentR, out object partOneS, out object partTwoS)
+    public void Run(string[] contentR, out long partOne, out long partTwo)
     {
         var width = contentR[0].Length;
         var height = contentR.Length;
@@ -18,8 +18,7 @@ public class Day4 : IDayHandler
             for (int x = 0; x < width; x++)
                 memory[y][x] = contentR[y][x] == at;
         }
-        short partOne = 0;
-        short partTwo = 0;
+        partOne = partTwo = 0;
         var anyDeleted = true;
         var doingPartOne = true;
         while (anyDeleted)
@@ -70,8 +69,6 @@ public class Day4 : IDayHandler
             partTwo += ac;
             doingPartOne = false;
         }
-        partOneS = partOne;
-        partTwoS = partTwo;
     }
 
     private const char at = '@';

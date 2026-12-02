@@ -3,10 +3,9 @@ namespace AdventOfCode.TwentyTwentyFive;
 [Advent(2025, 10)]
 public class Day10 : IDayHandler
 {
-    public void Run(string[] content, out object partOne, out object partTwo)
+    public void Run(string[] content, out long partOne, out long partTwo)
     {
-        long partOneValue = 0;
-        long partTwoValue = 0;
+        partOne = partTwo = 0;
         #if DEBUG
         Console.WriteLine($"{content.Length} lines to process");
         #endif
@@ -19,22 +18,22 @@ public class Day10 : IDayHandler
                     split[^1][1..^1].Split(',').Select(int.Parse).ToArray()
                 );
             }).ToArray();
-        partOneValue = data.Sum(e => SolvePartOne(e.IndicatorLights, e.ButtonWiring));
+        partOne = data.Sum(e => SolvePartOne(e.IndicatorLights, e.ButtonWiring));
         var partTwoLock = new Lock();
         #if DEBUG
         var p2i = 1;
         #endif
+        long p2v = 0;
         var r = Parallel.ForEach(data, machine =>
         {
-            partTwoValue += SolvePartTwo(machine);
+            p2v += SolvePartTwo(machine);
             #if DEBUG
             Console.WriteLine($"part two progress: {p2i}/{data.Length}");
             p2i++;
             #endif
         });
 
-        partOne = partOneValue;
-        partTwo = partTwoValue;
+        partTwo = p2v;
     }
 
     private static int SolvePartOne(bool[] indicatorLights, int[][] buttonWiring)
