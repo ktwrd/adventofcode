@@ -400,6 +400,9 @@ FodyWeavers.xsd
 .idea
 *.txt
 
+# BenchmarkDotNet
+.bdn
+
 # misc
 *.lscache
 .aoc-session
