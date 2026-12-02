@@ -50,8 +50,11 @@ dotnet run -- download
 # download the input data for the 1st of december for the current year
 dotnet run -- download 1
 
-# specifiy both year and day for downloading the input data
-dotnet run -- download 2025 9
+# specify both year and day for downloading the input data
+dotnet run -- download 2026 9
+
+# download all the input data!
+dotnet run -- download --method=All
 ```
 
 #### 2026 - Benchmarks
@@ -60,9 +63,10 @@ dotnet run -- download 2025 9
 > System specifications and benchmarks may vary wildly depending on what machine I'm using.
 > These benchmark results should be consistent by the time AoC 2026 has finished.
 
-| Method | Year | Day | Mean     | Error    | StdDev   | Allocated |
-|------- |-----:|----:|---------:|---------:|---------:|----------:|
-| Solve  | 2026 | 1   | 49.97 us | 0.209 us | 0.195 us |  50.21 KB |
+| Method | Year | Day | Mean      | Error     | StdDev    | Allocated |
+|------- |----- |---- |----------:|----------:|----------:|----------:|
+| Solve  | 2026 | 1   | 32.103 us | 0.2834 us | 0.2512 us |   45016 B |
+| Solve  | 2026 | 2   |  6.545 us | 0.0425 us | 0.0397 us |         - |
 
 ### 2025
 Requires similar folder structure as 2024, but you can no longer use the `INPUT_PATH` environment variable.
