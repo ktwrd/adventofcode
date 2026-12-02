@@ -6,6 +6,8 @@
 
 **Shared**
 - `AdventHandler.AdventRegisteredType`: Make property `DistinctIdentifier` public
+- Use `long` as the output type in `IDayHandler.Run()`
+  - Solutions for 2026, 2025 and 2024-new were also updated to support this.
 
 **2026 Solutions**
 - Add Day 2
