@@ -74,7 +74,7 @@ public static class Program
                       "Required when it's not December, or it's after 25th December.",
         DefaultValueFactory = _ => DateTime.Now.Month == 12 && DateTime.Now.Day < 26 ? DateTime.Now.Day : -1
     };
-    private static readonly Option<OptionDownloadMethodKind> OptionDownloadMethod = new("method")
+    private static readonly Option<OptionDownloadMethodKind> OptionDownloadMethod = new("--method")
     {
         Description = "Should it download for the detected (or specified) day/year, all solutions, or all solutions just for this year.",
         DefaultValueFactory = _ => OptionDownloadMethodKind.Auto,
@@ -132,7 +132,7 @@ public static class Program
         DefaultValueFactory = _ => [],
         AllowMultipleArgumentsPerToken = true
     };
-    private static readonly Option<bool> OptionBenchJoined = new("--parallel")
+    private static readonly Option<bool> OptionBenchJoined = new("--joined")
     {
         Description = "Combine the summary for all the solutions in the year specified into one result.",
         Required = false,
@@ -224,7 +224,8 @@ public static class Program
         var command = new Command("download")
         {
             ArgumentDay,
-            ArgumentYear
+            ArgumentYear,
+            OptionDownloadMethod
         };
         command.SetAction(result =>
         {
