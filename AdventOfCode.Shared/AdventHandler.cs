@@ -65,7 +65,7 @@ public class AdventHandler
         public readonly Type Type = type;
         public readonly AdventAttribute Attribute = attribute;
 
-        internal string DistinctIdentifier => $"{Attribute.Year},{Attribute.Day}";
+        public string DistinctIdentifier => $"{Attribute.Year},{Attribute.Day}";
 
         public IDayHandler CreateInstance()
         {
