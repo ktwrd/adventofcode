@@ -35,6 +35,16 @@ public class Day2 : IDayHandler
     {
         // the same span is used across both parts of day 2
         // as to reduce memory allocation, and increase performance
+        
+        // stackalloc was used instead of an array due to;
+        //  !zero! pressure on the garbage collector
+        //    this includes for allocating it, and cleaning it up!!!!
+        //      fast allocation = faster "startup" time before the solving happens
+        //  lives on the stack instead of the heap,
+        //    which means it's effectively a window of memory (super fast for us)
+        // 
+        // IF you input is longer than 1024 characters, do this instead; (source: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/stackalloc)
+        // Span<int> program = new int[data[0].Length];
         Span<int> program = stackalloc int[data[0].Length];
 
         // program is all the values in the input, but the chars are converted to their integer counterparts
