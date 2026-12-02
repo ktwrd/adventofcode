@@ -45,7 +45,7 @@ public class Day2 : IDayHandler
         // 
         // IF you input is longer than 1024 characters, do this instead; (source: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/stackalloc)
         // Span<int> program = new int[data[0].Length];
-        Span<int> program = stackalloc int[data[0].Length];
+        Span<byte> program = stackalloc byte[data[0].Length];
 
         // program is all the values in the input, but the chars are converted to their integer counterparts
         // r = 0, o = 1, etc...
@@ -55,7 +55,7 @@ public class Day2 : IDayHandler
         // partTwo = ComputeP2(program);
     }
     private void ComputeBoth(
-        Span<int> program, out int p1, out int p2)
+        Span<byte> program, out long p1, out long p2)
     {
         p1 = 0;
         p2 = 0;
@@ -75,7 +75,7 @@ public class Day2 : IDayHandler
         for (int i = 0; i < program.Length; i++)
         {
             solution += CalculateDistanceTo(current, program[i]);
-            current = (byte)program[i];
+            current = program[i];
         }
         // efficient way to set the solutions (it should never be zero, if it is then wtf lol)
         if (p1 == 0)
@@ -103,7 +103,7 @@ public class Day2 : IDayHandler
             var max = (program[i], 0);
             // iterate through all the possible waypoints,
             // ignore any that we can't re-use (since we can't modify instructions, only reshuffle)
-            for (int x = 0; x < WaypointsLength; x++)
+            for (byte x = 0; x < WaypointsLength; x++)
             {
                 if (counts[x] < 1) continue;
                 var dist = CalculateDistanceTo(0, x);
@@ -121,7 +121,6 @@ public class Day2 : IDayHandler
         }
         goto calcDist;
     }
-    private static readonly (int, int) DefaultMax = (-1, 0);
     private static int CalculateDistanceTo(int ci, int ni)
     {
         // only calc if it can be further than the max possible distance
