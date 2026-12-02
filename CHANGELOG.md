@@ -1,5 +1,15 @@
 # AOC Shared/Runner Changelog
 
+## 2026/12/02
+**Runner**
+- Add support in the `download` command to download today's input, every input for this year, or all the inputs for all the solutions supported by the C# runner.
+
+**Shared**
+- `AdventHandler.AdventRegisteredType`: Make property `DistinctIdentifier` public
+
+**2026 Solutions**
+- Add Day 2
+
 ## 2026/12/01
 **Runner**
 - Add `download` command, to fetch user input for a puzzle.
