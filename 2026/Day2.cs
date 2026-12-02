@@ -25,13 +25,21 @@ using System.Collections.Frozen;
 
 namespace AdventOfCode.Y2026;
 
+// NOTE: This was not my first iteration of anything in here.
+// The first commit to this file with an actual solution was maybe
+//   my 2nd or 3rd pass of optimizations.
 [Advent(2026, 2)]
 public class Day2 : IDayHandler
 {
     public void Run(string[] data, out object partOne, out object partTwo)
     {
+        // the same span is used across both parts of day 2
+        // as to reduce memory allocation, and increase performance
         Span<int> program = stackalloc int[data[0].Length];
-        for (int i = 0; i < data[0].Length; i++) program[i] = WaypointIndex[data[0][i]];
+
+        // program is all the values in the input, but the chars are converted to their integer counterparts
+        // r = 0, o = 1, etc...
+        for (int i = 0; i < program.Length; i++) program[i] = WaypointIndex[data[0][i]];
         ComputeBoth(program, out int p1, out int p2);
         partOne = p1;
         partTwo = p2;
@@ -44,15 +52,24 @@ public class Day2 : IDayHandler
         p1 = 0;
         p2 = 0;
         int solution;
+
+        // part one is being computed first, since the `program` is going to be updated in part 2
+        // to find the longest distances possible
         
+        // compute part one, which is just the distance to the next node from the current node
+        // current node is then updated to what the next node in the program is
         calcDist:
+        // solution is always reset since this is called twice
         solution = 0;
+
+        // compute stuff for finding the distance traveled for the program
         byte current = 0;
         for (int i = 0; i < program.Length; i++)
         {
             solution += CalculateDistanceTo(current, program[i]);
             current = (byte)program[i];
         }
+        // efficient way to set the solutions (it should never be zero, if it is then wtf lol)
         if (p1 == 0)
         {
             p1 = solution;
@@ -65,30 +82,33 @@ public class Day2 : IDayHandler
         }
 
         calcP2:
+        // create a new span of waypoint indexes (see comment in `Run`) to track their reference count
+        // being treated like `Dictionary<int, int>`
+        //      where the `Key` is the color,
+        //      and the `Value` is the reference count
         Span<int> counts = stackalloc int[WaypointsLength];
         foreach (var c in program) counts[c]++;
         for (int i = 0; i < program.Length; i++)
         {
             var p1pc = program[i];
-            var max = DefaultMax;
+            // make sure current position is the default
+            var max = (program[i], 0);
+            // iterate through all the possible waypoints,
+            // ignore any that we can't re-use (since we can't modify instructions, only reshuffle)
             for (int x = 0; x < WaypointsLength; x++)
             {
                 if (counts[x] < 1) continue;
                 var dist = CalculateDistanceTo(0, x);
+                // then set the "new" instruction to the furthest one away
                 if (dist > max.Item2)
                 {
                     max = (x, dist);
                 }
             }
 
-            if (max.Item1 == ' ')
-            {
-                program[i] = p1pc;
-            }
-            else
-            {
-                program[i] = max.Item1;
-            }
+            program[i] = max.Item1;
+            // "use" up an instance of that color,
+            // so further checks don't pluck colors out of thin air
             counts[program[i]]--;
         }
         goto calcDist;
@@ -96,24 +116,21 @@ public class Day2 : IDayHandler
     private static readonly (int, int) DefaultMax = (-1, 0);
     private static int CalculateDistanceTo(int ci, int ni)
     {
-        var expectedDistance = WaypointsLength;
-        if (ci != ni)
+        // only calc if it can be further than the max possible distance
+        // (which can only be 6 since "roybgv" repeats forever)
+        if (ci == ni) return WaypointsLength;
+        if (ni < ci)
         {
-            if (ni < ci)
-            {
-                expectedDistance -= ci - ni;
-            }
-            else if (ni > ci)
-            {
-                expectedDistance = ni - ci;
-            }
+            return WaypointsLength - ci - ni;
         }
-        return expectedDistance;
+        return ni - ci;
     }
     private const int WaypointsLength = 6;
     private const string Waypoints = "roygbv";
-    private static readonly FrozenDictionary<char, byte> WaypointIndex = Waypoints.ToDictionary(e => e, e => (byte)Waypoints.IndexOf(e)).ToFrozenDictionary();
+    // precompute char to index when constructed
+    private readonly FrozenDictionary<char, byte> WaypointIndex = Waypoints.ToDictionary(e => e, e => (byte)Waypoints.IndexOf(e)).ToFrozenDictionary();
     /*
+    // Simplified version of Part 1
     private int ComputeProgram(ReadOnlySpan<int> program)
     {
         int p1 = 0; // distance between hops in program
@@ -125,6 +142,7 @@ public class Day2 : IDayHandler
         }
         return p1;
     }
+    // Simplified version of Part 2, but also calls Part 1 at the end to compute the result
     private int ComputeP2(Span<int> program)
     {
         Span<int> counts = stackalloc int[WaypointsLength];
