@@ -26,7 +26,30 @@ namespace AdventOfCode;
 /// <summary>
 /// When implementing this, please make sure that it's on a class, and you have <see cref="AdventAttribute"/> on it.
 /// </summary>
-public interface IDayHandler
+public interface IDayHandler : IDayHandler<long, long>
 {
-    public void Run(string[] content, out long partOne, out long partTwo);
+}
+
+/// <summary>
+/// When implementing this, please make sure that it's on a class, and you have <see cref="AdventAttribute"/> on it.
+/// </summary>
+public interface IDayHandler<TP1, TP2>
+{
+    void Run(string[] content, out TP1 partOne, out TP2 partTwo);
+}
+
+/// <summary>
+/// When implementing this, please make sure that it's on a class, and you have <see cref="AdventAttribute"/> on it.
+/// </summary>
+public interface IDayHandlerSplit : IDayHandlerSplit<long, long>
+{
+}
+
+/// <summary>
+/// When implementing this, please make sure that it's on a class, and you have <see cref="AdventAttribute"/> on it.
+/// </summary>
+public interface IDayHandlerSplit<TP1, TP2>
+{
+    public void PartOne(string[] content, out TP1 result);
+    public void PartTwo(string[] content, out TP2 result);
 }

@@ -66,12 +66,7 @@ public class AdventBenchmarkRunnerGeneric
     [Benchmark]
     public (long, long) Solve()
     {
-        if (_puzzle == null)
-        {
-            throw new InvalidOperationException($"{nameof(_puzzle)} was not set for Year {Year} Day {Day}");
-        }
-
-        _puzzle.Run(_rawInput, out var p1, out var p2);
+        _puzzle!.Run((string[])_rawInput.Clone(), out var p1, out var p2);
         return (p1, p2);
     }
 

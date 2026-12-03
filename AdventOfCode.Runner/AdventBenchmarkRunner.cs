@@ -56,3 +56,34 @@ public class AdventBenchmarkRunner<TAdvent>
         return (p1, p2);
     }
 }
+
+public class AdventBenchmarkRunnerForSplit<TAdvent, TP1, TP2>
+    where TAdvent : IDayHandlerSplit<TP1, TP2>, new()
+{
+    private readonly TAdvent _puzzle = new();
+    private string[] _rawInput = [];
+    private AdventHandler _adventHandler = null!;
+    [GlobalSetup]
+    public void Setup()
+    {
+        _adventHandler = AdventHandler.CreateDefault();
+        var attribute = typeof(TAdvent).GetCustomAttribute<AdventAttribute>()!;
+        var type = new AdventHandler.AdventRegisteredType(
+            typeof(TAdvent),
+            attribute ?? throw new InvalidOperationException($"Could not find AdventAttribute on {typeof(TAdvent)}"));
+        _rawInput = _adventHandler.GetData(ref type);
+    }
+
+    [Benchmark]
+    public TP1 PartOne()
+    {
+        _puzzle.PartOne((string[])_rawInput.Clone(), out var result);
+        return result;
+    }
+    [Benchmark]
+    public TP2 PartTwo()
+    {
+        _puzzle.PartTwo((string[])_rawInput.Clone(), out var result);
+        return result;
+    }
+}

@@ -168,19 +168,15 @@ public static class Program
                 {
                     Console.WriteLine("[BenchCommand] Assumed year: " + now.Year);
                 }
-                var types = GetTypes(year.Value);
+                var types = GetBenchTypes(year.Value);
                 if (result.GetValue(OptionBenchJoined))
                 {
-                    types.Remove(typeof(TwentyTwentyFive.Day10)); // ignore 2025/10 since it's so fucking slow
-                    AdventBenchmarkRunnerGeneric.SetupGlobal(types);
-                    BenchmarkSwitcher.FromTypes([typeof(AdventBenchmarkRunnerGeneric)]).RunAllJoined();
+                    // AdventBenchmarkRunnerGeneric.SetupGlobal(types);
+                    BenchmarkSwitcher.FromTypes([..types]).RunAllJoined();
                 }
                 else
                 {
-                    BenchmarkSwitcher
-                        .FromTypes([..
-                            types.Select(e => typeof(AdventBenchmarkRunner<>).MakeGenericType(e))
-                        ]).Run(extraArgs?.ToArray());
+                    BenchmarkSwitcher.FromTypes([..types]).Run(extraArgs?.ToArray());
                 }
             }
         });
@@ -592,6 +588,32 @@ public static class Program
         if (yearFilter == null || yearFilter == 2025) result.Add2025Types();
         if (yearFilter == null || yearFilter == 2024) result.Add2024Types();
         return result;
+    }
+    public static ICollection<Type> GetBenchTypes(int? yearFilter = null)
+    {
+        var result = new List<Type>();
+        if (yearFilter == null || yearFilter == 2026) result.Add2026BenchTypes();
+        // if (yearFilter == null || yearFilter == 2025) result.Add2025BenchTypes();
+        // if (yearFilter == null || yearFilter == 2024) result.Add2024BenchTypes();
+        return result;
+    }
+    
+    public static T Add2026BenchTypes<T>(this T types)
+        where T : ICollection<Type>
+    {
+        types.Add(typeof(AdventBenchmarkRunner<Y2026.Day1>));
+        types.Add(typeof(AdventBenchmarkRunnerForSplit<Y2026.Day2, long, long>));
+        types.Add(typeof(AdventBenchmarkRunner<Y2026.Day3>));
+        // types.Add(typeof(Day4));
+        // types.Add(typeof(Day5));
+        // types.Add(typeof(Day6));
+        // types.Add(typeof(Day7));
+        // types.Add(typeof(Day8));
+        // types.Add(typeof(Day9));
+        // types.Add(typeof(Day10));
+        // types.Add(typeof(Day11));
+        // types.Add(typeof(Day12));
+        return types;
     }
     #endregion
 }
