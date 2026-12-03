@@ -477,11 +477,17 @@ public static class Program
     {
         GetRequiredYearDay(result, out var year, out var day);
 
-        var projectName = "AdventOfCode." + year;
-        var directory = "../" + projectName;
+        var directory = "../" + year.ToString();
+        var projectFilename = directory + "/AdventOfCode." + year + ".csproj";
         if (!Directory.Exists(directory))
         {
-            Console.Error.WriteLine($"Project \"{projectName}\" has not been configured!");
+            Console.Error.WriteLine($"No project folder exists for Year={year}");
+            Environment.Exit(1);
+            return;
+        }
+        if (!File.Exists(projectFilename))
+        {
+            Console.Error.WriteLine($"Could not find file: {projectFilename}");
             Environment.Exit(1);
             return;
         }
@@ -511,7 +517,7 @@ public static class Program
             $"[Advent({year}, {day})]",
             $"public class Day{day} : IDayHandler",
             "{",
-            indent+"public void Run(string[] data, out object partOne, out object partTwo)",
+            indent+"public void Run(string[] data, out long partOne, out long partTwo)",
             indent+"{",
             indent+indent+"partOne = 0;",
             indent+indent+"partTwo = 0;",
