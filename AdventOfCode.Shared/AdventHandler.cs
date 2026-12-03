@@ -139,7 +139,7 @@ public class AdventHandler
         var allocStart = GC.GetTotalAllocatedBytes();
         var sw = Stopwatch.StartNew();
 
-        instance.Run(content, out var p1, out var p2);
+        instance.Run((string[])content.Clone(), out var p1, out var p2);
 
         sw.Stop();
         Console.WriteLine($"[Solution - Pt. 1] {p1}");
@@ -151,6 +151,17 @@ public class AdventHandler
         var alloc = GC.GetTotalAllocatedBytes() - allocStart;
         Console.WriteLine($"[Perf] Memory Allocated: {PrettySize.Bytes(alloc)}");
         Console.WriteLine($"[Perf] Took: {sw.Elapsed.TotalMilliseconds}ms");
+
+        
+        instance.Run((string[])content.Clone(), out var p1x, out var p2x);
+        if (p1x != p1)
+        {
+            Console.Error.WriteLine("[WARN] Pt.1 is different on subsequent run: " + p1x);
+        }
+        if (p2x != p2)
+        {
+            Console.Error.WriteLine("[WARN] Pt.1 is different on subsequent run: " + p2x);
+        }
 
         //TODO find an easier way to do this. currently refuses to work when AdventBenchmarkRunner is in AdventOfCode.Shared
         //Console.WriteLine("Should benchmark? (1 = yes)");
