@@ -30,41 +30,8 @@ public class Day3
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
-        partOne = 0;
-        partTwo = 0;
-
-        var w = data[0].Length;
-        var h = data.Length;
-        for (int x = 0; x < w - 1; x++)
-        for (int y = 0; y < h - 1; y++)
-        {
-            if (data[y][x] != '#') continue;
-            
-            var maxSize = Math.Min(w - x, h - y);
-            for (int size = 1; size < maxSize; size++)
-            {
-                if (data[y + size][x + size] == '#' &&
-                    data[y       ][x + size] == '#' &&
-                    data[y + size][x       ] == '#')
-                {
-                    partOne += 1;
-                }
-            }
-            
-            for (int offsetX = 1; offsetX < w - x; offsetX++)
-            for (int offsetY = 0; offsetY < h - y; offsetY++)
-            {
-                if (data[y + offsetY][x + offsetX] != '#') continue;
-                
-                if (x - offsetY            < 0 || y + offsetX >= h) continue;
-                if (x - offsetX - offsetY >= w || y + offsetX + offsetY >= h) continue;
-
-                if (data[y + offsetX          ][x - offsetY          ] != '#') continue;
-                if (data[y + offsetX + offsetY][x + offsetX - offsetY] != '#') continue;
-
-                partTwo += 1;
-            }
-        }
+        PartOne(data, out partOne);
+        PartTwo(data, out partTwo);
     }
     public void PartOne(string[] data, out long partOne)
     {
