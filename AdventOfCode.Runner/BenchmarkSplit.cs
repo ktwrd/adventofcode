@@ -27,41 +27,33 @@ using BenchmarkDotNet.Attributes;
 
 namespace AdventOfCode.Runner;
 
-/// <remarks>
-/// god. I hate that having this in the target assembly is the easiest way to
-/// use benchmarkdotnet without rewriting everything.
-/// </remarks>
+/// <summary>
+/// Benchmark runner for <see cref="IDayHandlerSplit"/>,
+/// which splits the logic for Part One and Part Two into separate methods.
+/// </summary>
+/// <typeparam name="TAdvent">
+/// Type of the solution to run.
+/// Must have a parameterless constructor and implement <see cref="IDayHandlerSplit"/>
+/// </typeparam>
 [MemoryDiagnoser(false)]
-public class AdventBenchmarkRunner<TAdvent>
-    where TAdvent : IDayHandler, new()
-{
-    private readonly TAdvent _puzzle = new();
-    private string[] _rawInput = [];
-
-    [GlobalSetup]
-    public void Setup()
-    {
-        var adventHandler = AdventHandler.CreateDefault();
-        var attribute = typeof(TAdvent).GetCustomAttribute<AdventAttribute>()!;
-        var type = new AdventHandler.AdventRegisteredType(
-            typeof(TAdvent),
-            attribute ?? throw new InvalidOperationException($"Could not find AdventAttribute on {typeof(TAdvent)}"));
-        _rawInput = adventHandler.GetData(ref type);
-    }
-
-    [Benchmark]
-    public (long, long) Solve()
-    {
-        _puzzle.Run(_rawInput, out var p1, out var p2);
-        return (p1, p2);
-    }
-}
-public class AdventBenchmarkRunnerForSplit<TAdvent>
-    : AdventBenchmarkRunnerForSplit<TAdvent, long, long>
+public class BenchmarkSplit<TAdvent>
+    : BenchmarkSplit<TAdvent, long, long>
     where TAdvent : IDayHandlerSplit, new()
 {
 }
-public class AdventBenchmarkRunnerForSplit<TAdvent, TP1, TP2>
+
+/// <summary>
+/// Benchmark runner for <see cref="IDayHandlerSplit{TP1, TP2}"/>,
+/// which splits the logic for Part One and Part Two into separate methods.
+/// </summary>
+/// <typeparam name="TAdvent">
+/// Type of the solution to run.
+/// Must have a parameterless constructor and implement <see cref="IDayHandlerSplit{TP1, TP2}"/>
+/// </typeparam>
+/// <typeparam name="TP1">Output type for Part One</typeparam>
+/// <typeparam name="TP2">Output Type for Part Two</typeparam>
+[MemoryDiagnoser(false)]
+public class BenchmarkSplit<TAdvent, TP1, TP2>
     where TAdvent : IDayHandlerSplit<TP1, TP2>, new()
 {
     private readonly TAdvent _puzzle = new();
@@ -79,12 +71,35 @@ public class AdventBenchmarkRunnerForSplit<TAdvent, TP1, TP2>
         _rawInput = _adventHandler.GetData(ref type);
     }
 
+    // NOTE: the parameters are purely for display purposes!
+    [ParamsSource(nameof(ValuesForYear))]
+    public int Year { get; set; }
+    [ParamsSource(nameof(ValuesForDay))]
+    public int Day { get; set; }
+    public IEnumerable<int> ValuesForYear => [ typeof(TAdvent).GetCustomAttribute<AdventAttribute>()!.Year ];
+    public IEnumerable<int> ValuesForDay => [ typeof(TAdvent).GetCustomAttribute<AdventAttribute>()!.Day ];
+
+    /// <summary>
+    /// Run part-one benchmark: <see cref="TAdvent.PartOne(string[], out TP1)"/>
+    /// </summary>
+    /// <returns>Solution</returns>
+    /// <remarks>
+    /// NOTE: raw input is cloned in the event when a solution modifies it
+    /// </remarks>
     [Benchmark]
     public TP1 PartOne()
     {
         _puzzle.PartOne((string[])_rawInput.Clone(), out var result);
         return result;
     }
+    
+    /// <summary>
+    /// Run part-two benchmark: <see cref="TAdvent.PartTwo(string[], out TP2)"/>
+    /// </summary>
+    /// <returns>Solution</returns>
+    /// <remarks>
+    /// NOTE: raw input is cloned in the event when a solution modifies it
+    /// </remarks>
     [Benchmark]
     public TP2 PartTwo()
     {

@@ -31,7 +31,7 @@ namespace AdventOfCode.Y2026;
 [Advent(2026, 2)]
 public class Day2
     : IDayHandler
-    , IDayHandlerSplit<long, long>
+    , IDayHandlerSplit
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {

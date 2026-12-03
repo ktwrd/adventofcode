@@ -594,27 +594,9 @@ public static class Program
     {
         var result = new List<Type>();
         if (yearFilter == null || yearFilter == 2026) result.Add2026BenchTypes();
-        // if (yearFilter == null || yearFilter == 2025) result.Add2025BenchTypes();
-        // if (yearFilter == null || yearFilter == 2024) result.Add2024BenchTypes();
+        if (yearFilter == null || yearFilter == 2025) result.Add2025BenchTypes();
+        if (yearFilter == null || yearFilter == 2024) result.Add2024BenchTypes();
         return result;
-    }
-    
-    public static T Add2026BenchTypes<T>(this T types)
-        where T : ICollection<Type>
-    {
-        types.Add(typeof(AdventBenchmarkRunner<Y2026.Day1>));
-        types.Add(typeof(AdventBenchmarkRunnerForSplit<Y2026.Day2, long, long>));
-        types.Add(typeof(AdventBenchmarkRunnerForSplit<Y2026.Day3, long, long>));
-        // types.Add(typeof(Day4));
-        // types.Add(typeof(Day5));
-        // types.Add(typeof(Day6));
-        // types.Add(typeof(Day7));
-        // types.Add(typeof(Day8));
-        // types.Add(typeof(Day9));
-        // types.Add(typeof(Day10));
-        // types.Add(typeof(Day11));
-        // types.Add(typeof(Day12));
-        return types;
     }
     #endregion
 }

@@ -25,15 +25,16 @@
 namespace AdventOfCode.Y2026;
 
 [Advent(2026, 1)]
-public class Day1 : IDayHandler
+public class Day1
+    : IDayHandler
+    , IDayHandlerSplit
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
         var dat = data
-            .Select(int.Parse)
-            .CountBy(e => e)
+            .CountBy(e => e, StringComparer.Ordinal)
             .OrderBy(e => e.Value)
-            .Select(e => e.Key)
+            .Select(e => int.Parse(e.Key))
             .ToArray()
             .AsSpan();
         partOne = 1;
@@ -43,5 +44,23 @@ public class Day1 : IDayHandler
             partOne *= dat[i-1];
             partTwo *= dat[^i];
         }
+    }
+    public void PartOne(string[] data, out long partOne)
+    {
+        partOne = data
+            .CountBy(e => e, StringComparer.Ordinal)
+            .OrderByDescending(e => e.Value)
+            .Take(3)
+            .Select(e => int.Parse(e.Key))
+            .Multiply();
+    }
+    public void PartTwo(string[] data, out long partTwo)
+    {
+        partTwo = data
+            .CountBy(e => e, StringComparer.Ordinal)
+            .OrderBy(e => e.Value)
+            .Take(3)
+            .Select(e => int.Parse(e.Key))
+            .Multiply();
     }
 }
