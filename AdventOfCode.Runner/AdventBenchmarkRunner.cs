@@ -56,13 +56,18 @@ public class AdventBenchmarkRunner<TAdvent>
         return (p1, p2);
     }
 }
-
+public class AdventBenchmarkRunnerForSplit<TAdvent>
+    : AdventBenchmarkRunnerForSplit<TAdvent, long, long>
+    where TAdvent : IDayHandlerSplit, new()
+{
+}
 public class AdventBenchmarkRunnerForSplit<TAdvent, TP1, TP2>
     where TAdvent : IDayHandlerSplit<TP1, TP2>, new()
 {
     private readonly TAdvent _puzzle = new();
     private string[] _rawInput = [];
     private AdventHandler _adventHandler = null!;
+    
     [GlobalSetup]
     public void Setup()
     {
