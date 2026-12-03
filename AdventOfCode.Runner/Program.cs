@@ -57,6 +57,7 @@ public static class Program
         var builder = new AdventHandlerBuilder().WithYear(year);
         foreach (var type in GetTypes(year))
         {
+            if (type.GetCustomAttribute<AdventAttribute>()?.Year != year) continue;
             builder.WithType(type);
         }
         builder.Run(day.ToString());
