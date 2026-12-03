@@ -604,7 +604,7 @@ public static class Program
     {
         types.Add(typeof(AdventBenchmarkRunner<Y2026.Day1>));
         types.Add(typeof(AdventBenchmarkRunnerForSplit<Y2026.Day2, long, long>));
-        types.Add(typeof(AdventBenchmarkRunner<Y2026.Day3>));
+        types.Add(typeof(AdventBenchmarkRunnerForSplit<Y2026.Day3, long, long>));
         // types.Add(typeof(Day4));
         // types.Add(typeof(Day5));
         // types.Add(typeof(Day6));
