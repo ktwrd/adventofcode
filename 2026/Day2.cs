@@ -29,7 +29,9 @@ namespace AdventOfCode.Y2026;
 // The first commit to this file with an actual solution was maybe
 //   my 2nd or 3rd pass of optimizations.
 [Advent(2026, 2)]
-public class Day2 : IDayHandler
+public class Day2
+    : IDayHandler
+    , IDayHandlerSplit<long, long>
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
@@ -136,6 +138,53 @@ public class Day2 : IDayHandler
     private const string Waypoints = "roygbv";
     // precompute char to index when constructed
     private readonly FrozenDictionary<char, byte> WaypointIndex = Waypoints.ToDictionary(e => e, e => (byte)Waypoints.IndexOf(e)).ToFrozenDictionary();
+    
+    
+    public void PartOne(string[] data, out long result)
+    {
+        Span<byte> program = stackalloc byte[data[0].Length];
+        for (int i = 0; i < program.Length; i++) program[i] = WaypointIndex[data[0][i]];
+        result = 0; // distance between hops in program
+        int current = 0;
+        for (int i = 0; i < program.Length; i++)
+        {
+            result += CalculateDistanceTo(current, program[i]);
+            current = program[i];
+        }
+    }
+    public void PartTwo(string[] data, out long result)
+    {
+        Span<byte> program = stackalloc byte[data[0].Length];
+        for (int i = 0; i < program.Length; i++) program[i] = WaypointIndex[data[0][i]];
+
+        Span<int> counts = stackalloc int[WaypointsLength];
+        foreach (var c in program) counts[c]++;
+        for (int i = 0; i < program.Length; i++)
+        {
+            var p1pc = program[i];
+            var max = (program[i], 0);
+            for (byte x = 0; x < WaypointsLength; x++)
+            {
+                if (counts[x] < 1) continue;
+                var dist = CalculateDistanceTo(0, x);
+                if (dist > max.Item2)
+                {
+                    max = (x, dist);
+                }
+            }
+
+            program[i] = max.Item1;
+            counts[program[i]]--;
+        }
+        result = 0;
+        int current = 0;
+        for (int i = 0; i < program.Length; i++)
+        {
+            result += CalculateDistanceTo(current, program[i]);
+            current = program[i];
+        }
+    }
+    
     /*
     // Simplified version of Part 1
     private int ComputeProgram(ReadOnlySpan<int> program)
