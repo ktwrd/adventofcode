@@ -1,5 +1,15 @@
 # AOC Shared/Runner Changelog
 
+## 2026/12/03
+
+**Shared & Runner**
+- Add support for benchmarks splitting processing into P1/P2.
+- Clone input data when running to prevent invalid solutions after first benchmark.
+
+**2026**
+- Implement split P1/P2 solution for P2
+- Add Day 3
+
 ## 2026/12/02
 **Runner**
 - Add support in the `download` command to download today's input, every input for this year, or all the inputs for all the solutions supported by the C# runner.
