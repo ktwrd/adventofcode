@@ -15,7 +15,7 @@
 <pre><code>
 BenchmarkDotNet v0.16.0-preview.2, Linux Fedora Linux 44 (KDE Plasma Desktop Edition)
 AMD Ryzen 7 7840HS w/ Radeon 780M Graphics 1.10GHz, 1 CPU, 16 logical and 8 physical cores
-Memory: 30.64 GB Total, 11.64 GB Available
+Memory: 30.64 GB Total, 22.08 GB Available
 .NET SDK 11.0.100
   [Host]     : .NET 11.0.0 (11.0.0, 11.0.26.53018), X64 RyuJIT x86-64-v4
   DefaultJob : .NET 11.0.0 (11.0.0, 11.0.26.53018), X64 RyuJIT x86-64-v4
@@ -23,10 +23,20 @@ Memory: 30.64 GB Total, 11.64 GB Available
 <pre><code></code></pre>
 
 <table>
-<thead><tr><th>Method</th><th>Year</th><th>Day</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Allocated</th>
+<thead><tr><th>Type          </th><th>Method</th><th>Year</th><th>Day</th><th>Mean  </th><th>Error</th><th>StdDev</th><th>Allocated</th>
 </tr>
-</thead><tbody><tr><td>Solve</td><td>2026</td><td>1</td><td>32.103 μs</td><td>0.2834 μs</td><td>0.2512 μs</td><td>45016 B</td>
-</tr><tr><td>Solve</td><td>2026</td><td>2</td><td>6.545 μs</td><td>0.0425 μs</td><td>0.0397 μs</td><td>-</td>
+</thead><tbody><tr><td>BenchmarkSplit&lt;Day1&gt;</td><td>PartOne</td><td>2026</td><td>1</td><td>26.574 μs</td><td>0.2421 μs</td><td>0.2264 μs</td><td>59024 B</td>
+</tr><tr><td>BenchmarkWhole&lt;Day1&gt;</td><td>Solve</td><td>2026</td><td>1</td><td>32.303 μs</td><td>0.4065 μs</td><td>0.3803 μs</td><td>61032 B</td>
+</tr><tr><td>BenchmarkSplit&lt;Day1&gt;</td><td>PartTwo</td><td>2026</td><td>1</td><td>26.975 μs</td><td>0.2211 μs</td><td>0.2068 μs</td><td>59024 B</td>
+</tr><tr><td>BenchmarkSplit&lt;Day2&gt;</td><td>PartOne</td><td>2026</td><td>2</td><td>1.858 μs</td><td>0.0354 μs</td><td>0.0364 μs</td><td>32 B</td>
+</tr><tr><td>BenchmarkWhole&lt;Day2&gt;</td><td>Solve</td><td>2026</td><td>2</td><td>6.020 μs</td><td>0.0416 μs</td><td>0.0390 μs</td><td>32 B</td>
+</tr><tr><td>BenchmarkSplit&lt;Day2&gt;</td><td>PartTwo</td><td>2026</td><td>2</td><td>5.338 μs</td><td>0.0634 μs</td><td>0.0593 μs</td><td>32 B</td>
+</tr><tr><td>BenchmarkSplit&lt;Day3&gt;</td><td>PartOne</td><td>2026</td><td>3</td><td>41.001 μs</td><td>0.1171 μs</td><td>0.1038 μs</td><td>1152 B</td>
+</tr><tr><td>BenchmarkWhole&lt;Day3&gt;</td><td>Solve</td><td>2026</td><td>3</td><td>5,485.062 μs</td><td>70.9995 μs</td><td>62.9392 μs</td><td>1152 B</td>
+</tr><tr><td>BenchmarkSplit&lt;Day3&gt;</td><td>PartTwo</td><td>2026</td><td>3</td><td>5,371.637 μs</td><td>84.8088 μs</td><td>75.1808 μs</td><td>1152 B</td>
+</tr><tr><td>BenchmarkSplit&lt;Day4&gt;</td><td>PartOne</td><td>2026</td><td>4</td><td>94.810 μs</td><td>0.9022 μs</td><td>0.8439 μs</td><td>32032 B</td>
+</tr><tr><td>BenchmarkWhole&lt;Day4&gt;</td><td>Solve</td><td>2026</td><td>4</td><td>5,724.988 μs</td><td>7.9955 μs</td><td>7.0878 μs</td><td>72056 B</td>
+</tr><tr><td>BenchmarkSplit&lt;Day4&gt;</td><td>PartTwo</td><td>2026</td><td>4</td><td>5,600.221 μs</td><td>9.5169 μs</td><td>8.4365 μs</td><td>72056 B</td>
 </tr></tbody></table>
 </body>
 </html>
