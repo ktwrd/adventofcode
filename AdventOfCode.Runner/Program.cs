@@ -42,14 +42,20 @@ public static class Program
             ExecuteChallenge(now.Year, now.Day);
             return;
         }
-        new RootCommand()
+
+        var thread = new Thread(() =>
         {
-            GetRunCommand(),
-            GetBenchCommand(),
-            GetListCommand(),
-            GetDownloadCommand(),
-            GetNewFileCommand()
-        }.Parse(args).Invoke();
+            new RootCommand()
+            {
+                GetRunCommand(),
+                GetBenchCommand(),
+                GetListCommand(),
+                GetDownloadCommand(),
+                GetNewFileCommand()
+            }.Parse(args).Invoke();
+        }, 16 * 1024 * 1024);
+        thread.Start();
+        thread.Join();
     }
 
     private static void ExecuteChallenge(int year, int day)
