@@ -23,7 +23,6 @@
  */
 
 using System.Collections.Frozen;
-using System.Text;
 
 namespace AdventOfCode.Y2026;
 
@@ -53,46 +52,39 @@ public class Day4
         long result = 0;
         foreach (var line in data)
         {
-            for (int pl = 1; pl <= line.Length; pl++)
-            {
-                ComputeSingle(pl, line, out var doBreak, ref result);
-                if (doBreak)
-                    break;
-            }
+            ComputeLine(line, ref result);
         }
-
         return result;
     }
 
-    private void ComputeSingle(int pl, in string line, out bool doBreak, ref long result)
+    private void ComputeLine(string line, ref long result)
     {
-        doBreak = false;
-        // Span<byte> initial = pl >= 1024 ? new byte[pl] : stackalloc byte[pl];
-        Span<byte> initial = stackalloc byte[pl];
-        for (int a = 0; a < pl; a++) initial[a] = _waypointIndex[line[a]];
-        var works = true;
-        for (int x = 0; x < line.Length; x++)
+        // stack size is max 1mb/thread on windows, and 8mb/thread on linux
+        // this should be fine... right?
+        // also no `initial.Clear()` required since the stuff that's used is copied fresh per iteration
+        Span<byte> initial = stackalloc byte[line.Length];
+        outer: for (int pl = 1; pl <= line.Length; pl++)
         {
-            var q = _waypointIndex[line[x]];
-            if (initial[x % pl] == 0)
+            for (int a = 0; a < pl; a++) initial[a] = _waypointIndex[line[a]];
+            for (int x = 0; x < line.Length; x++)
             {
-                initial[x % pl] = q;
+                var q = _waypointIndex[line[x]];
+                if (initial[x % pl] == 0)
+                {
+                    initial[x % pl] = q;
+                }
+
+                if (initial[x % pl] != q && q > 0)
+                {
+                    continue outer;
+                }
             }
 
-            if (initial[x % pl] != q && q > 0)
-            {
-                works = false;
-                break;
-            }
-        }
-
-        if (works)
-        {
             result += pl;
-            doBreak = true;
+            return;
         }
     }
-    
+
     private const string Waypoints = "?roygbv";
     private readonly FrozenDictionary<char, byte> _waypointIndex = Waypoints.ToDictionary(e => e, e => (byte)Waypoints.IndexOf(e)).ToFrozenDictionary();
 
