@@ -31,11 +31,6 @@ public static class Extensions
         types.Add(typeof(BenchmarkWhole<Y2026.Day1>));
         types.Add(typeof(BenchmarkWhole<Y2026.Day2>));
         types.Add(typeof(BenchmarkWhole<Y2026.Day3>));
-
-        types.Add(typeof(BenchmarkSplit<Y2026.Day1>));
-        types.Add(typeof(BenchmarkSplit<Y2026.Day2>));
-        types.Add(typeof(BenchmarkSplit<Y2026.Day3>));
-        
         types.Add(typeof(BenchmarkWhole<Y2026.Day4>));
         // types.Add(typeof(BenchmarkWhole<Y2026.Day5>));
         // types.Add(typeof(BenchmarkWhole<Y2026.Day6>));
@@ -45,6 +40,12 @@ public static class Extensions
         // types.Add(typeof(BenchmarkWhole<Y2026.Day10>));
         // types.Add(typeof(BenchmarkWhole<Y2026.Day11>));
         // types.Add(typeof(BenchmarkWhole<Y2026.Day12>));
+
+        types.Add(typeof(BenchmarkSplit<Y2026.Day1>));
+        types.Add(typeof(BenchmarkSplit<Y2026.Day2>));
+        types.Add(typeof(BenchmarkSplit<Y2026.Day3>));
+        types.Add(typeof(BenchmarkSplit<Y2026.Day4>));
+        
         return types;
     }
 

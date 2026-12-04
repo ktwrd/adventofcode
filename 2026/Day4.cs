@@ -22,53 +22,78 @@
  * SOFTWARE.
  */
 
+using System.Collections.Frozen;
+using System.Text;
+
 namespace AdventOfCode.Y2026;
 
 [Advent(2026, 4)]
-public class Day4 : IDayHandler
+public class Day4
+    : IDayHandler
+    , IDayHandlerSplit
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
         partOne = Solve(data);
-        partTwo = Solve([string.Join("", data)]);
+        partTwo = Solve(string.Concat(data));
     }
 
-    private long Solve(string[] data)
+    public void PartOne(string[] content, out long result)
+    {
+        result = Solve(content);
+    }
+
+    public void PartTwo(string[] content, out long result)
+    {
+        result = Solve(string.Concat(content));
+    }
+
+    private long Solve(params IEnumerable<string> data)
     {
         long result = 0;
-        for (int i = 0; i < data.Length; i++)
+        foreach (var line in data)
         {
-            var line = data[i].ToCharArray();
-
             for (int pl = 1; pl <= line.Length; pl++)
             {
-                var initial = new char[pl];
-                Array.Copy(line, 0, initial, 0, pl);
-                var works = true;
-                for (int x = 0; x < line.Length; x++)
-                {
-                    if (initial[x % pl] == '?')
-                    {
-                        initial[x % pl] = line[x];
-                    }
-
-                    if (initial[x % pl] != line[x] && line[x] != '?')
-                    {
-                        works = false;
-                        break;
-                    }
-                }
-
-                if (works)
-                {
-                    result += pl;
+                ComputeSingle(pl, line, out var doBreak, ref result);
+                if (doBreak)
                     break;
-                }
             }
         }
 
         return result;
     }
 
-    private const string BarcodeValues = "roygbv";
+    private void ComputeSingle(int pl, in string line, out bool doBreak, ref long result)
+    {
+        doBreak = false;
+        // Span<byte> initial = pl >= 1024 ? new byte[pl] : stackalloc byte[pl];
+        Span<byte> initial = stackalloc byte[pl];
+        for (int a = 0; a < pl; a++) initial[a] = _waypointIndex[line[a]];
+        var works = true;
+        for (int x = 0; x < line.Length; x++)
+        {
+            var q = _waypointIndex[line[x]];
+            if (initial[x % pl] == 0)
+            {
+                initial[x % pl] = q;
+            }
+
+            if (initial[x % pl] != q && q > 0)
+            {
+                works = false;
+                break;
+            }
+        }
+
+        if (works)
+        {
+            result += pl;
+            doBreak = true;
+        }
+    }
+    
+    private const string Waypoints = "?roygbv";
+    private readonly FrozenDictionary<char, byte> _waypointIndex = Waypoints.ToDictionary(e => e, e => (byte)Waypoints.IndexOf(e)).ToFrozenDictionary();
+
 }
