@@ -31,36 +31,35 @@ public class Day1
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
-        var dat = data
-            .CountBy(e => e, StringComparer.Ordinal)
+        var dat = data.Select(int.Parse)
+            .CountBy(e => e)
             .OrderBy(e => e.Value)
-            .Select(e => int.Parse(e.Key))
-            .ToArray()
-            .AsSpan();
+            .Select(e => e.Key)
+            .ToArray();
         partOne = 1;
         partTwo = 1;
         for (int i = 1; i <= 3; i++)
         {
-            partOne *= dat[i-1];
-            partTwo *= dat[^i];
+            partTwo *= dat[i-1];
+            partOne *= dat[^i];
         }
     }
     public void PartOne(string[] data, out long partOne)
     {
-        partOne = data
-            .CountBy(e => e, StringComparer.Ordinal)
+        partOne = data.Select(int.Parse)
+            .CountBy(e => e)
             .OrderByDescending(e => e.Value)
             .Take(3)
-            .Select(e => int.Parse(e.Key))
+            .Select(e => e.Key)
             .Multiply();
     }
     public void PartTwo(string[] data, out long partTwo)
     {
-        partTwo = data
-            .CountBy(e => e, StringComparer.Ordinal)
+        partTwo = data.Select(int.Parse)
+            .CountBy(e => e)
             .OrderBy(e => e.Value)
             .Take(3)
-            .Select(e => int.Parse(e.Key))
+            .Select(e => e.Key)
             .Multiply();
     }
 }

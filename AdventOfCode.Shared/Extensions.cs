@@ -132,4 +132,15 @@ public static class Extensions
             }
         }
     }
+
+    public static TP1 GetPartOne<TP1, TP2>(this IDayHandlerSplit<TP1, TP2> self, params string[] data)
+    {
+        self.PartOne(data, out var value);
+        return value;
+    }
+    public static TP2 GetPartTwo<TP1, TP2>(this IDayHandlerSplit<TP1, TP2> self, params string[] data)
+    {
+        self.PartTwo(data, out var value);
+        return value;
+    }
 }

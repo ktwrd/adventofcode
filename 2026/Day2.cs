@@ -100,7 +100,6 @@ public class Day2
         foreach (var c in program) counts[c]++;
         for (int i = 0; i < program.Length; i++)
         {
-            var p1pc = program[i];
             // make sure current position is the default
             var max = (program[i], 0);
             // iterate through all the possible waypoints,
@@ -123,21 +122,21 @@ public class Day2
         }
         goto calcDist;
     }
-    private static int CalculateDistanceTo(int ci, int ni)
+    public int CalculateDistanceTo(int ci, int ni)
     {
         // only calc if it can be further than the max possible distance
         // (which can only be 6 since "roybgv" repeats forever)
         if (ci == ni) return WaypointsLength;
-        if (ni < ci)
+        if (ci > ni)
         {
-            return WaypointsLength - ci - ni;
+            return WaypointsLength + (ni-ci);
         }
         return ni - ci;
     }
     private const int WaypointsLength = 6;
-    private const string Waypoints = "roygbv";
+    public const string Waypoints = "roygbv";
     // precompute char to index when constructed
-    private readonly FrozenDictionary<char, byte> WaypointIndex = Waypoints.ToDictionary(e => e, e => (byte)Waypoints.IndexOf(e)).ToFrozenDictionary();
+    public readonly FrozenDictionary<char, byte> WaypointIndex = Waypoints.ToDictionary(e => e, e => (byte)Waypoints.IndexOf(e)).ToFrozenDictionary();
     
     
     public void PartOne(string[] data, out long result)

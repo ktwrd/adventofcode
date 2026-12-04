@@ -1,0 +1,377 @@
+﻿using AdventOfCode.Y2026;
+
+namespace AdventOfCode.Test;
+
+public class UnitTest2026
+{
+    [Test]
+    public void Day1()
+    {
+        var h = new Day1();
+
+        var content = new[]
+        {
+            "57",
+            "57",
+            "55",
+            "57",
+            "76",
+            "78",
+            "57",
+            "45",
+            "43",
+            "78",
+            "43",
+            "76",
+            "43",
+            "78",
+            "57",
+            "45",
+            "57",
+            "76",
+            "43",
+            "43",
+            "76"
+        };
+        
+        h.Run(content, out var p1, out var p2);
+        
+        Assert.That(p1, Is.EqualTo(186276));
+        Assert.That(p2, Is.EqualTo(193050));
+        
+        h.PartOne(content, out var ip1);
+        Assert.That(ip1, Is.EqualTo(p1));
+        h.PartTwo(content, out var ip2);
+        Assert.That(ip2, Is.EqualTo(p2));
+    }
+
+    [Test]
+    public void Day2()
+    {
+        var h = new Day2();
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(h.CalculateDistanceTo(h.WaypointIndex['r'], h.WaypointIndex['o']), Is.EqualTo(1));
+            Assert.That(h.CalculateDistanceTo(h.WaypointIndex['o'], h.WaypointIndex['b']), Is.EqualTo(3));
+            Assert.That(h.CalculateDistanceTo(h.WaypointIndex['b'], h.WaypointIndex['b']), Is.EqualTo(6));
+            Assert.That(h.CalculateDistanceTo(h.WaypointIndex['b'], h.WaypointIndex['v']), Is.EqualTo(1));
+            Assert.That(h.CalculateDistanceTo(h.WaypointIndex['v'], h.WaypointIndex['b']), Is.EqualTo(5));
+        }
+
+        long p1;
+        long p2;
+        
+        h.Run(["obbvb"], out p1, out p2);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p1, Is.EqualTo(16));
+            Assert.That(h.GetPartOne("obbvb"), Is.EqualTo(p1));
+        }
+        
+        h.Run(["roygbv"], out p1, out p2);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p1, Is.EqualTo(11));
+            Assert.That(h.GetPartOne("roygbv"), Is.EqualTo(p1));
+        }
+        
+        h.Run(["vbgyor"], out p1, out p2);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p1, Is.EqualTo(30));
+            Assert.That(h.GetPartOne("vbgyor"), Is.EqualTo(p1));
+        }
+        
+        h.Run(["vvvvvv"], out p1, out p2);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p1, Is.EqualTo(35));
+            Assert.That(h.GetPartOne("vvvvvv"), Is.EqualTo(p1));
+        }
+        
+        
+        
+        
+        
+        h.Run(["rybryb"], out p1, out p2);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p2, Is.EqualTo(32));
+            Assert.That(h.GetPartTwo("rybryb"), Is.EqualTo(p2));
+        }
+        
+        
+        h.Run(["vrvbvg"], out p1, out p2);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p2, Is.EqualTo(33));
+            Assert.That(h.GetPartTwo("vrvbvg"), Is.EqualTo(p2));
+        }
+
+        h.Run(["groovyyoyo"], out p1, out p2);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p2, Is.EqualTo(55));
+            Assert.That(h.GetPartTwo("groovyyoyo"), Is.EqualTo(p2));
+        }
+        
+        h.Run(["roygbvroygbvroygbv"], out p1, out p2);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p2, Is.EqualTo(103));
+            Assert.That(h.GetPartTwo("roygbvroygbvroygbv"), Is.EqualTo(p2));
+        }
+    }
+
+    [Test]
+    public void Day3()
+    {
+        var h = new Day3();
+        var t = new string[][][]
+        {
+            // 1 squares
+            [
+                [
+                    "#...#",
+                    ".....",
+                    ".....",
+                    ".....",
+                    "#...#",
+                ],
+                [
+                    ".#..#",
+                    ".....",
+                    ".....",
+                    ".#..#",
+                    ".....",
+                ],
+                [
+                    ".....",
+                    ".....",
+                    ".##..",
+                    ".##..",
+                    ".....",
+                ],
+                [
+                    "#.###",
+                    ".##.#",
+                    "##.##",
+                    ".#.#.",
+                    ".##.#",
+                ]
+            ],
+            
+            // 2 squares
+            [
+                [
+                    "#..#",
+                    ".##.",
+                    ".##.",
+                    "#..#",
+                ],
+                [
+                    "#...#",
+                    ".....",
+                    "..#.#",
+                    ".....",
+                    "#.#.#",
+                ],
+                [
+                    "#...#..",
+                    ".......",
+                    "..#...#",
+                    ".......",
+                    "#...#..",
+                    ".......",
+                    "..#...#",
+                ],
+                [
+                    ".##..",
+                    ".##.#",
+                    ".....",
+                    "#.##.",
+                    "..##.",
+                ]
+            ],
+            
+            [
+                [
+                    "#.#.#",
+                    ".....",
+                    "#.#.#",
+                    ".....",
+                    "#.#.#"
+                ]
+            ],
+            
+            [[
+                "#####",
+                "#####",
+                "#####",
+                "#####",
+                "#####",
+            ]]
+        };
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(h.GetPartOne(t[0][0]), Is.EqualTo(1));
+            Assert.That(h.GetPartOne(t[0][1]), Is.EqualTo(1));
+            Assert.That(h.GetPartOne(t[0][2]), Is.EqualTo(1));
+            Assert.That(h.GetPartOne(t[0][3]), Is.EqualTo(1));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(h.GetPartOne(t[1][0]), Is.EqualTo(2));
+            Assert.That(h.GetPartOne(t[1][1]), Is.EqualTo(2));
+            Assert.That(h.GetPartOne(t[1][2]), Is.EqualTo(2));
+            Assert.That(h.GetPartOne(t[1][3]), Is.EqualTo(2));
+        }
+        
+        Assert.That(h.GetPartOne(t[2][0]), Is.EqualTo(5));
+        
+        Assert.That(h.GetPartOne(t[3][0]), Is.EqualTo(30));
+
+        var t2 = new string[][][]
+        {
+            [
+                [
+                    "#...#",
+                    ".....",
+                    ".....",
+                    ".....",
+                    "#...#",
+                ],
+                [
+                    ".#...",
+                    "....#",
+                    ".....",
+                    "#....",
+                    "...#.",
+                ],
+                [
+                    "..#..",
+                    ".....",
+                    "#...#",
+                    ".....",
+                    "..#..",
+                ],
+                [
+                    "....#..",
+                    ".......",
+                    "#......",
+                    ".......",
+                    "......#",
+                    ".......",
+                    "..#....",
+                ]
+            ],
+            [
+                [
+                    "#..#..#",
+                    ".......",
+                    ".......",
+                    "#..#..#",
+                    ".......",
+                    ".......",
+                    "#..#..#",
+                ],
+                [
+                    "..#....",
+                    "....#..",
+                    ".#....#",
+                    "...#...",
+                    "#....#.",
+                    "..#....",
+                    "....#..",
+                ]
+            ],
+            [
+                [
+                    "#.###",
+                    ".##.#",
+                    "##.##",
+                    ".#.#.",
+                    ".##.#",
+                ]
+            ],
+            [
+                [
+                    "#######",
+                    "#######",
+                    "#######",
+                    "#######",
+                    "#######",
+                    "#######",
+                    "#######",
+                ]
+            ]
+        };
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(h.GetPartTwo(t2[0][0]), Is.EqualTo(1));
+            Assert.That(h.GetPartTwo(t2[0][1]), Is.EqualTo(1));
+            Assert.That(h.GetPartTwo(t2[0][2]), Is.EqualTo(1));
+            Assert.That(h.GetPartTwo(t2[0][3]), Is.EqualTo(1));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(h.GetPartTwo(t2[1][0]), Is.EqualTo(6));
+            Assert.That(h.GetPartTwo(t2[1][1]), Is.EqualTo(6));
+        }
+        
+        Assert.That(h.GetPartTwo(t2[2][0]), Is.EqualTo(5));
+        
+        Assert.That(h.GetPartTwo(t2[3][0]), Is.EqualTo(196));
+    }
+
+    [Test]
+    public void Day4()
+    {
+        var h = new Day4();
+        var d1 = new[]
+        {
+            "rgbrgbrgbr",
+            "?rv",
+            "o??v???y",
+            "??bg?v??",
+            "??b?????",
+            "???",
+        };
+        var d2 = new[]
+        {
+            "rro??",
+            "?g",
+            "?g???",
+            "??r?????",
+            "??g?",
+            "??",
+            "yy?v?o",
+            "???v",
+            "b?g??",
+            "?y??v?or",
+            "????r?o",
+            "??",
+            "?????",
+            "?r??v?r",
+        };
+        
+        h.Run(d1, out var p1, out var _);
+        h.Run(d2, out var _, out var p2);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p1, Is.EqualTo(16));
+            Assert.That(h.GetPartOne(d1), Is.EqualTo(p1));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p2, Is.EqualTo(16));
+            Assert.That(h.GetPartTwo(d2), Is.EqualTo(p2));
+        }
+    }
+}

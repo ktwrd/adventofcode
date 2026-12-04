@@ -11,4 +11,5 @@
   <Project Path="2026/AdventOfCode.2026.csproj" />
   <Project Path="AdventOfCode.Runner/AdventOfCode.Runner.csproj" />
   <Project Path="AdventOfCode.Shared/AdventOfCode.Shared.csproj" />
+  <Project Path="AdventOfCode.Test/AdventOfCode.Test.csproj" />
 </Solution>
