@@ -1,12 +1,26 @@
 # AOC Shared/Runner Changelog
 
+## 2026/12/04
+
+**Runner**
+- Move some logic outside of `Program.cs`
+- Increase stack size to 16MB
+
+**Unit Tests**
+- Add GitHub Actions Workflow to run on push.
+
+**2026 Solutions**
+- Add unit tests
+- Add solution for Day 4
+- Fix solution for Day 2/3
+
 ## 2026/12/03
 
 **Shared & Runner**
 - Add support for benchmarks splitting processing into P1/P2.
 - Clone input data when running to prevent invalid solutions after first benchmark.
 
-**2026**
+**2026 Solutions**
 - Implement split P1/P2 solution for P2
 - Add Day 3
 
