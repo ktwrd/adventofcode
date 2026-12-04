@@ -29,7 +29,46 @@ public class Day4 : IDayHandler
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
-        partOne = 0;
-        partTwo = 0;
+        partOne = Solve(data);
+        partTwo = Solve([string.Join("", data)]);
     }
+
+    private long Solve(string[] data)
+    {
+        long result = 0;
+        for (int i = 0; i < data.Length; i++)
+        {
+            var line = data[i].ToCharArray();
+
+            for (int pl = 1; pl <= line.Length; pl++)
+            {
+                var initial = new char[pl];
+                Array.Copy(line, 0, initial, 0, pl);
+                var works = true;
+                for (int x = 0; x < line.Length; x++)
+                {
+                    if (initial[x % pl] == '?')
+                    {
+                        initial[x % pl] = line[x];
+                    }
+
+                    if (initial[x % pl] != line[x] && line[x] != '?')
+                    {
+                        works = false;
+                        break;
+                    }
+                }
+
+                if (works)
+                {
+                    result += pl;
+                    break;
+                }
+            }
+        }
+
+        return result;
+    }
+
+    private const string BarcodeValues = "roygbv";
 }
