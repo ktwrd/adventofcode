@@ -374,4 +374,12 @@ public class UnitTest2026
             Assert.That(h.GetPartTwo(d2), Is.EqualTo(p2));
         }
     }
+
+    [Test]
+    public void Day5()
+    {
+        var h = new Day5();
+        
+        
+    }
 }

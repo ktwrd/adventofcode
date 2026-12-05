@@ -66,7 +66,6 @@ public class DownloadCommandHandler : IDisposable
 #pragma warning restore IDE0017 // Simplify object initialization
     public void Execute(ParseResult result)
     {
-        SetupHttpClient();
         var now = DateTime.Now;
         var method = result.GetRequiredValue(Program.OptionDownloadMethod);
         var targets = Array.Empty<YearDayPair>();

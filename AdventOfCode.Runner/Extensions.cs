@@ -32,7 +32,7 @@ public static class Extensions
         types.Add(typeof(BenchmarkWhole<Y2026.Day2>));
         types.Add(typeof(BenchmarkWhole<Y2026.Day3>));
         types.Add(typeof(BenchmarkWhole<Y2026.Day4>));
-        // types.Add(typeof(BenchmarkWhole<Y2026.Day5>));
+        types.Add(typeof(BenchmarkWhole<Y2026.Day5>));
         // types.Add(typeof(BenchmarkWhole<Y2026.Day6>));
         // types.Add(typeof(BenchmarkWhole<Y2026.Day7>));
         // types.Add(typeof(BenchmarkWhole<Y2026.Day8>));
