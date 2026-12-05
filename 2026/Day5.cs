@@ -29,7 +29,78 @@ public class Day5 : IDayHandler
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
-        partOne = 0;
-        partTwo = 0;
+        var operations = data[0].Split(' ').Select(e => e.Trim('[', ']')).ToArray().AsSpan();
+        var count = operations.Length;
+        var seen = new HashSet<int>();
+        for (int i = 0; i < count; i++)
+        {
+            for (int j = 0; j < count; j++)
+            {
+                for (int k = 0; k < count; k++)
+                {
+                    var res = Process(Process(Process(0, operations[k]), operations[j]), operations[i]);
+                    seen.Add(res);
+                }
+            }
+        }
+        partOne = seen.Sum();
+        seen.Clear();
+
+        var queue = new Queue<int>();
+        queue.Enqueue(0);
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            foreach (var ope in operations)
+            {
+                var res = Process(current, ope);
+                if (res >= 10_000) continue;
+                if (seen.Add(res))
+                {
+                    queue.Enqueue(res);
+                }
+            }
+        }
+        partTwo = seen.Sum();
+        return;
+    }
+    private int Process(int value, string instruction)
+    {
+        if (instruction.StartsWith('/'))
+        {
+            return Convert.ToInt32(Math.Floor(value / (float)int.Parse(instruction[1..])));
+        }
+
+        if (instruction.StartsWith('*'))
+        {
+            return value * int.Parse(instruction[1..]);
+        }
+
+        if (instruction.Length == 1)
+        {
+            return value * 10 + int.Parse(instruction);
+        }
+
+        if (instruction == "oct")
+        {
+            return int.Parse(Convert.ToString(value, 8));
+        }
+
+        var q = instruction.IndexOf("->", StringComparison.Ordinal);
+        if (q != -1)
+        {
+            return int.Parse(
+                value.ToString("D")
+                   .Replace(
+                        instruction[..q],
+                        instruction[(q + 2)..]));
+        }
+
+        if (instruction == "bksp")
+        {
+            return Convert.ToInt32(Math.Floor(value / 10f));
+        }
+
+        throw new NotImplementedException($"n={value} - instruction={instruction}");
     }
 }
