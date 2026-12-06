@@ -23,6 +23,7 @@
  */
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using static AdventOfCode.AdventGlobals;
 
 namespace AdventOfCode;
 
@@ -46,7 +47,7 @@ public readonly struct QLPoint(long x, long y)
     public long Y { get; } = y;
     public override string ToString()
     {
-        return $"<{X},{Y}>";
+        return string.Format(FormatPoint, X, Y);
     }
     private const string TypeIdent = nameof(QLPoint);
     public override int GetHashCode()

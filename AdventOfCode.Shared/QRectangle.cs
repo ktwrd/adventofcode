@@ -22,6 +22,7 @@
  * SOFTWARE.
  */
 using System.Diagnostics.CodeAnalysis;
+using static AdventOfCode.AdventGlobals;
 // ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable UnusedMember.Global
@@ -44,7 +45,7 @@ public readonly struct QRectangle
         Y = Math.Min(topLeft.Y, bottomRight.Y);
         Width = Math.Max(topLeft.X, bottomRight.X) - X;
         Height = Math.Max(topLeft.Y, bottomRight.Y) - Y;
-        Area = (long)Width * Height;
+        Area = Convert.ToInt64(Width * Height);
     }
     public int X { get; }
     public int Y { get; }
@@ -54,7 +55,7 @@ public readonly struct QRectangle
 
     public override string ToString()
     {
-        return $"<X={X},Y={Y},W={Width},H={Height}>";
+        return string.Format(FormatRect, X, Y, Width, Height);
     }
     private const string TypeIdent = nameof(QRectangle);
     public override int GetHashCode()

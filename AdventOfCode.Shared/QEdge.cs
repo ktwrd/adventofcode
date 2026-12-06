@@ -22,6 +22,7 @@
  * SOFTWARE.
  */
 namespace AdventOfCode;
+using static AdventOfCode.AdventGlobals;
 // ReSharper disable MemberCanBePrivate.Global
 
 /// <summary>
@@ -49,5 +50,8 @@ public readonly struct QEdge(QPoint a, QPoint b)
     {
         return HashCode.Combine(TypeIdent.GetHashCode(), Start.GetHashCode(), End.GetHashCode());
     }
-    public override string ToString() => $"<Start={Start},End={End}>";
+    public override string ToString()
+    {
+        return string.Format(FormatEdge, Start.ToString(), End.ToString());
+    }
 }

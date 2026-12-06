@@ -23,6 +23,7 @@
  */
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using static AdventOfCode.AdventGlobals;
 // ReSharper disable MemberCanBePrivate.Global
 
 namespace AdventOfCode;
@@ -40,7 +41,7 @@ public readonly struct QVector3(int x, int y, int z)
 
     public override string ToString()
     {
-        return $"<{X},{Y},{Z}>";
+        return string.Format(FormatVector, X, Y, Z);
     }
 
     private const string TypeIdent = nameof(QVector3);

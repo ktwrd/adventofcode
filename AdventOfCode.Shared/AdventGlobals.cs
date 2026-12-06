@@ -26,4 +26,8 @@ namespace AdventOfCode;
 public static class AdventGlobals
 {
     public const double DoubleEqualityTolerance = 0.00001;
+    public const string FormatPoint = "<{0},{1}>";
+    public const string FormatVector = "<{0},{1},{2}>";
+    public const string FormatRect = "(X={0},Y={1} | W={2},H={3})";
+    public const string FormatEdge = "(Start={0} | End={0})";
 }

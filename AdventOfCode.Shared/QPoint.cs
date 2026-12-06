@@ -23,7 +23,7 @@
  */
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using System.Text;
+using static AdventOfCode.AdventGlobals;
 
 namespace AdventOfCode;
 
@@ -50,13 +50,7 @@ public readonly struct QPoint(int x, int y)
     public int Y { get; } = y;
     public override string ToString()
     {
-        var s = new StringBuilder();
-        s.Append('<');
-        s.Append(X);
-        s.Append(',');
-        s.Append(Y);
-        s.Append('>');
-        return s.ToString();
+        return string.Format(FormatPoint, X, Y);
     }
     private const string TypeIdent = nameof(QRectangle);
     public override int GetHashCode()

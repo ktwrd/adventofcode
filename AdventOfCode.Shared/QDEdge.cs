@@ -52,5 +52,8 @@ public readonly struct QDEdge(QDPoint a, QDPoint b)
     {
         return HashCode.Combine(TypeIdent.GetHashCode(), Start.GetHashCode(), End.GetHashCode());
     }
-    public override string ToString() => $"<Start: {Start} | End: {End}>";
+    public override string ToString()
+    {
+        return string.Format(FormatEdge, Start.ToString(), End.ToString());
+    }
 }

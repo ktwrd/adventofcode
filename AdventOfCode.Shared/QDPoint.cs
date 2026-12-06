@@ -46,11 +46,11 @@ public readonly struct QDPoint(double x, double y)
     , ISubtractionOperators<QDPoint, float, QDPoint>
     , ISubtractionOperators<QDPoint, double, QDPoint>
 {
-    public double X {get;} = x;
-    public double Y {get;} = y;
+    public double X { get; } = x;
+    public double Y { get; } = y;
     public override string ToString()
     {
-        return $"<{X},{Y}>";
+        return string.Format(FormatPoint, X, Y);
     }
     private const string TypeIdent = nameof(QDPoint);
     public override int GetHashCode()

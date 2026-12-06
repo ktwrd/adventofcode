@@ -52,7 +52,7 @@ public readonly struct QDRectangle
 
     public override string ToString()
     {
-        return $"<X={X},Y={Y},W={Width},H={Height}>";
+        return string.Format(FormatRect, X, Y, Width, Height);
     }
     private const string TypeIdent = nameof(QDRectangle);
     public override int GetHashCode()
