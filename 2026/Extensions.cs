@@ -36,7 +36,7 @@ public static class Extensions2026
         types.Add(typeof(Day3));
         types.Add(typeof(Day4));
         types.Add(typeof(Day5));
-        // types.Add(typeof(Day6));
+        types.Add(typeof(Day6));
         // types.Add(typeof(Day7));
         // types.Add(typeof(Day8));
         // types.Add(typeof(Day9));

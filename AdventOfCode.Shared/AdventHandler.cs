@@ -79,7 +79,11 @@ public class AdventHandler
         var registeredTypes = new List<AdventRegisteredType>(RegisteredTypes);
         foreach (var type in types)
         {
-            if (!type.IsClass || !typeof(IDayHandler).IsAssignableFrom(type))
+            if (!type.IsClass)
+                continue;
+            
+            if (!typeof(IDayHandler).IsAssignableFrom(type) &&
+                !type.GetInterfaces().Any(e => e.IsGenericType && e.GetGenericTypeDefinition() == typeof(IDayHandler<,>)))
                 continue;
             var attr = type.GetCustomAttribute<AdventAttribute>();
             if (attr == null) continue;
