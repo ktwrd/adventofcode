@@ -54,6 +54,18 @@ public static class Extensions
     }
 
     [PublicAPI]
+    public static void ValueAddSafe<TKey, TValue, TValueItem>(
+        this Dictionary<TKey, TValue> dictionary,
+        TKey key,
+        TValueItem valueToAdd)
+        where TKey : notnull
+        where TValue : ICollection<TValueItem>, new()
+    {
+        if (dictionary.TryGetValue(key, out TValue collection)) collection.Add(valueToAdd);
+        else dictionary[key] = [ valueToAdd ];
+    }
+
+    [PublicAPI]
     public static IEnumerable<QDEdge> GetEdges(this QPoint[] points)
         => points.Select((e, i) => new QDEdge(e, points[(i + 1) % points.Length]));
 

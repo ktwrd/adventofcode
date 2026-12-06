@@ -30,8 +30,10 @@ namespace AdventOfCode.Y2026;
 public class Day6
     // : IDayHandler<long, string>
     : IDayHandler
+    , IDayHandler<long, QPoint>
     , IDayHandlerSplit<long, QPoint>
 {
+    #region IDayHandler / IDayHandlerSplit<long, QPoint>
     public void Run(string[] data, out long partOne, out long partTwo)
     {
         partOne = 0;
@@ -39,46 +41,50 @@ public class Day6
 
         var connections = ParseConnections(ref data);
         var grid = BuildGrid(connections);
-        partOne = grid[grid[0].Length / 2][grid.Length / 2];
+        partOne = grid[grid.GetLength(0) / 2,grid.GetLength(1) / 2];
         
         var u = FindPositionOf(ref grid, 2026);
         Console.WriteLine("2026/Day6/Part2: " + u); // generic IDayHandler broken for execution
         // partTwo = u.ToString();
     }
+    public void Run(string[] data, out long partOne, out QPoint partTwo)
+    {
+        var grid = BuildGrid(ParseConnections(ref data));
+        partOne = grid[grid.GetLength(0) / 2,grid.GetLength(1) / 2];
+        partTwo = FindPositionOf(ref grid, 2026);
+    }
 
     public void PartOne(string[] data, out long result)
     {
-        var connections = ParseConnections(ref data);
-        var grid = BuildGrid(connections);
-        result = grid[grid[0].Length / 2][grid.Length / 2];
+        var grid = BuildGrid(ParseConnections(ref data));
+        result = grid[grid.GetLength(0) / 2,grid.GetLength(1) / 2];
     }
     public void PartTwo(string[] data, out QPoint result)
     {
-        var connections = ParseConnections(ref data);
-        var grid = BuildGrid(connections);
+        var grid = BuildGrid(ParseConnections(ref data));
         result = FindPositionOf(ref grid, 2026);
     }
+    #endregion
 
-    private Dictionary<int, HashSet<int>> ParseConnections(ref string[] data)
+    private static IReadOnlyDictionary<int, HashSet<int>> ParseConnections(ref string[] data)
     {
         var connections = new Dictionary<int, HashSet<int>>();
         foreach (var line in data)
         {
+            var bi = line.IndexOf('-');
             var s = line.Split(',');
-            var lr = s[0].Split('-');
-            var (l, r) = (int.Parse(lr[0]), int.Parse(lr[1]));
-            connections.TryAdd(l, []);
-            connections.TryAdd(r, []);
-            connections[l].Add(r);
-            connections[r].Add(l);
+            var l = int.Parse(s[0][..bi]);
+            var r = int.Parse(s[0][(bi + 1)..]);
+
+            connections.ValueAddSafe(l, r);
+            connections.ValueAddSafe(r, l);
             foreach (var x in s.Skip(1).Select(int.Parse))
             {
-                connections.TryAdd(x, []);
                 connections[l].Add(x);
-                connections[x].Add(l);
+                connections.ValueAddSafe(x, l);
             }
         }
-        return connections;
+        return connections.AsReadOnly();
     }
 
     private readonly FrozenDictionary<int, QPoint> KnownLights
