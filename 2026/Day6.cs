@@ -22,6 +22,7 @@
  * SOFTWARE.
  */
 using System.Collections.Frozen;
+using MathNet.Numerics.LinearAlgebra;
 
 namespace AdventOfCode.Y2026;
 
@@ -88,56 +89,75 @@ public class Day6
             { 3, new(56, 35) }
         }.ToFrozenDictionary();
 
+    private static Matrix<double> Columns(QPoint u, QPoint v) =>
+        Matrix<double>.Build.DenseOfRowMajor(2, 2, [ u.X, v.X, u.Y, v.Y ]);
 
-    private QPoint FindPositionOf(ref int[][] grid, int targetId)
+    private QPoint FindPositionOf(ref int[,] grid, int targetId)
     {
+        // key: id
         var pos = new Dictionary<int, QPoint>();
-        for (int r = 0; r < grid.Length; r++)
-            for (int c = 0; c < grid[r].Length; c++)
-                pos[grid[r][c]] = new(r, c);
+        var gridLength = grid.GetLength(0);
+        for (int x = 0; x < gridLength; x++)
+        {
+            for (int y = 0; y < gridLength; y++)
+            {
+                pos[grid[x,y]] = new(x, y);
+            }
+        }
 
-        var q = ToColumns(pos[2] - pos[1], pos[3] - pos[1]);
-        var p = ToColumns(KnownLights[2]  - KnownLights[1],  KnownLights[3]  - KnownLights[1]);
-        var rot = RightDivide(p, q);
-        var trans = KnownLights[1] - ApplyMatrix(rot, pos[1]);
-        return ApplyMatrix(rot, pos[targetId]) + trans;
+        QPoint q1 = pos[1],         q2 = pos[2],         q3 = pos[3];
+        QPoint p1 = KnownLights[1], p2 = KnownLights[2], p3 = KnownLights[3];
+
+        var q = Columns(q2 - q1, q3 - q1);
+        var p = Columns(p2 - p1, p3 - p1);
+        var rot = (p * q.Inverse()).Map(Math.Round);
+        var trans = p1.ToVector() - rot * q1.ToVector();
+        return (rot * pos[targetId].ToVector() + trans).ToQPoint();
     }
 
-    private static int[][] BuildGrid(Dictionary<int, HashSet<int>> connections)
+    private static int FindGridSize(ref IReadOnlyDictionary<int, HashSet<int>> connections)
     {
-        int size = Convert.ToInt32(Math.Round(Math.Sqrt(connections.Count)));
+        var size = Convert.ToInt32(Math.Round(Math.Sqrt(connections.Count)));
         while (size * size > connections.Count) size--;
         while ((size + 1) * (size + 1) <= connections.Count) size++;
-        if (size * size != connections.Count)
-            throw new InvalidOperationException("graph not square");
+        if (size * size != connections.Count) throw new InvalidOperationException("graph not square");
+        return size;
+    }
+    private static int[,] BuildGrid(IReadOnlyDictionary<int, HashSet<int>> connections)
+    {
+        // find size
+        var size = FindGridSize(ref connections);
+
 
         var corners = connections.Where(e => e.Value.Count == 2).Select(e => e.Key).ToArray();
-
-        var distA = FindDistances(connections, corners[0]);
-        Dictionary<int, int>? topEdge = null;
+        var distA = FindDistances(ref connections, corners[0]);
+        Dictionary<int, int>? distB = null;
         foreach (int c in corners)
         {
             if (distA[c] == size - 1)
             {
-                topEdge = FindDistances(connections, c);
+                distB = FindDistances(ref connections, c);
                 break;
             }
         }
-        if (topEdge == null) throw new InvalidOperationException("topEdge == null");
+        if (distB == null) throw new InvalidOperationException("distB == null");
 
-        var grid = new int[size][];
-        for (int i = 0; i < size; i++) grid[i] = new int[size];
+
+        var grid = new int[size,size];
 
         foreach (int n in connections.Keys)
         {
-            int da = distA[n], db = topEdge[n];
-            grid[(da + db - size + 1) / 2][(da - db + size - 1) / 2] = n;
+            int da = distA[n], db = distB[n];
+            grid[(da + db - size + 1) / 2,(da - db + size - 1) / 2] = n;
         }
         return grid;
     }
 
-    private static Dictionary<int, int> FindDistances(Dictionary<int, HashSet<int>> connections, int start)
+    private static Dictionary<int, int> FindDistances(
+        ref IReadOnlyDictionary<int, HashSet<int>> connections,
+        int start)
     {
+        // bfs / dijkstra unweighted
         var distance = new Dictionary<int, int>();
         
         var queue = new PriorityQueue<int, int>();
@@ -156,54 +176,5 @@ public class Day6
             }
         }
         return distance;
-    }
-
-    private static int[][] Multiply(int[][] left, int[][] right)
-    {
-        var result = new int[left.Length][];
-        for (int i = 0; i < left.Length; i++)
-        {
-            result[i] = new int[right[0].Length];
-            for (int j = 0; j < right[0].Length; j++)
-            {
-                for (int k = 0; k < right.Length; k++)
-                {
-                    result[i][j] += left[i][k] * right[k][j];
-                }
-            }
-        }
-        return result;
-    }
-
-    private static int[][] ToColumns(QPoint u, QPoint v)
-        => [
-            [u.X, v.X],
-            [u.Y, v.Y],
-        ];
-
-    private static QPoint ApplyMatrix(int[][] matrix, QPoint vector)
-    {
-        var r = Multiply(matrix, [[vector.X], [vector.Y]]);
-        return new QPoint(r[0][0], r[1][0]);
-    }
-
-    private static int[][] RightDivide(int[][] p, int[][] q)
-    {
-        int a = q[0][0], b = q[0][1], c = q[1][0], d = q[1][1];
-        int det = a * d - b * c;
-        var adj = new int[][]
-        {
-            [d, -b],
-            [-c, a],
-        };
-        var prod = Multiply(p, adj);
-        var result = new int[prod.Length][];
-        for (int i = 0; i < prod.Length; i++)
-        {
-            result[i] = new int[prod[i].Length];
-            for (int j = 0; j < prod[i].Length; j++)
-                result[i][j] = Convert.ToInt32(Math.Floor(prod[i][j] / (float)det));
-        }
-        return result;
     }
 }
