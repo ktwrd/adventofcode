@@ -45,6 +45,7 @@ public static class Extensions
         types.Add(typeof(BenchmarkSplit<Y2026.Day2>));
         types.Add(typeof(BenchmarkSplit<Y2026.Day3>));
         types.Add(typeof(BenchmarkSplit<Y2026.Day4>));
+        types.Add(typeof(BenchmarkSplit<Y2026.Day5>));
         types.Add(typeof(BenchmarkSplit<Y2026.Day6, long, QPoint>));
         
         return types;

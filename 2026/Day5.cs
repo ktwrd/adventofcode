@@ -22,16 +22,46 @@
  * SOFTWARE.
  */
 
+using System.Globalization;
+
 namespace AdventOfCode.Y2026;
 
 [Advent(2026, 5)]
-public class Day5 : IDayHandler
+public class Day5
+    : IDayHandler
+    , IDayHandlerSplit
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
-        var operations = data[0].Split(' ').Select(e => e.Trim('[', ']')).ToArray().AsSpan();
+        var operations = ParseOperations(data);
+        partOne = PartOne(ref operations);
+        partTwo = PartTwo(ref operations);
+    }
+
+    private static ReadOnlySpan<string> ParseOperations(string[] data)
+    {
+        return data[0].Split(' ').Select(e => e[1..^1]).ToArray();
+    }
+
+    #region IDayHandlerSplit
+    public void PartOne(string[] data, out long result)
+    {
+        var operations = ParseOperations(data);
+        result = PartOne(ref operations);
+    }
+    public void PartTwo(string[] data, out long result)
+    {
+        var operations = ParseOperations(data);
+        result = PartTwo(ref operations);
+    }
+    #endregion
+
+    
+    private long PartOne(ref ReadOnlySpan<string> operations)
+    {
         var count = operations.Length;
         var seen = new HashSet<int>();
+        long result = 0;
         for (int i = 0; i < count; i++)
         {
             for (int j = 0; j < count; j++)
@@ -39,13 +69,15 @@ public class Day5 : IDayHandler
                 for (int k = 0; k < count; k++)
                 {
                     var res = Process(Process(Process(0, operations[k]), operations[j]), operations[i]);
-                    seen.Add(res);
+                    if (seen.Add(res)) result += res;
                 }
             }
         }
-        partOne = seen.Sum();
-        seen.Clear();
-
+        return result;
+    }
+    private long PartTwo(ref ReadOnlySpan<string> operations)
+    {
+        var seen = new HashSet<int>();
         var queue = new Queue<int>();
         queue.Enqueue(0);
         while (queue.Count > 0)
@@ -61,44 +93,45 @@ public class Day5 : IDayHandler
                 }
             }
         }
-        partTwo = seen.Sum();
-        return;
+        return seen.Sum();
     }
+
     private int Process(int value, string instruction)
     {
-        if (instruction.StartsWith('/'))
-        {
-            return Convert.ToInt32(Math.Floor(value / (float)int.Parse(instruction[1..])));
-        }
-
-        if (instruction.StartsWith('*'))
-        {
-            return value * int.Parse(instruction[1..]);
-        }
-
         if (instruction.Length == 1)
         {
             return value * 10 + int.Parse(instruction);
         }
 
-        if (instruction == "oct")
+        if (instruction[0] == (byte)'/')
+        {
+            return Convert.ToInt32(Math.Floor(value / (float)int.Parse(instruction[1..])));
+        }
+
+        if (instruction[0] == (byte)'*')
+        {
+            return value * int.Parse(instruction[1..]);
+        }
+
+        if (/*instruction == "oct"*/  instruction.Length == 3 && instruction[0] == (byte)'o')
         {
             return int.Parse(Convert.ToString(value, 8));
         }
-
-        var q = instruction.IndexOf("->", StringComparison.Ordinal);
-        if (q != -1)
-        {
-            return int.Parse(
-                value.ToString("D")
-                   .Replace(
-                        instruction[..q],
-                        instruction[(q + 2)..]));
-        }
-
-        if (instruction == "bksp")
+        if (/*instruction == "bksp"*/ instruction.Length == 4 && instruction[0] == (byte)'b')
         {
             return Convert.ToInt32(Math.Floor(value / 10f));
+        }
+
+        var q = instruction.IndexOf('-');
+        if (q != -1)
+        {
+            return int.Parse(value.ToString("D", NumberFormatInfo.InvariantInfo)
+                .Replace(instruction[..q][0], instruction[(q + 2)..][0]));
+            /*
+            Span<char> p = value.ToString("D", NumberFormatInfo.InvariantInfo).ToCharArray();
+            p.Replace(instruction[..q][0], instruction[(q + 2)..][0]);
+            return int.Parse(p);
+            */
         }
 
         throw new NotImplementedException($"n={value} - instruction={instruction}");
