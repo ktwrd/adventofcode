@@ -109,4 +109,7 @@ public readonly struct QDPoint(double x, double y)
     #endregion
     
     public static implicit operator QDPoint(QPoint point) => new(point.X, point.Y);
+    
+    public static explicit operator QDPoint(MathNet.Numerics.LinearAlgebra.Vector<double> vector)
+        => new(vector[0], vector[1]);
 }
