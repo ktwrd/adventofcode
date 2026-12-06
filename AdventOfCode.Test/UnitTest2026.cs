@@ -380,6 +380,53 @@ public class UnitTest2026
     {
         var h = new Day5();
         
+        const string input1 = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+        h.Run([input1], out var p1, out var p2);
         
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p1, Is.EqualTo(4268));
+            Assert.That(p2, Is.EqualTo(35332647));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(h.GetPartOne(input1), Is.EqualTo(p1));
+            Assert.That(h.GetPartTwo(input1), Is.EqualTo(p2));
+        }
+    }
+
+    [Test]
+    public void Day6()
+    {
+        var h = new Day6();
+        var input1 = new[]
+        {
+            "7-8",
+            "6-9,8",
+            "1-4,6",
+            "5-7,6,2",
+            "9-2,4",
+            "3-1",
+            "8-3",
+        };
+
+        using (Assert.EnterMultipleScope())
+        {
+            var grid = Y2026.Day6.BuildGrid(Y2026.Day6.ParseConnections(ref input1));
+            Assert.That(grid[grid.GetLength(0) / 2,grid.GetLength(1) / 2], Is.EqualTo(6));
+        }
+        
+        using (Assert.EnterMultipleScope())
+        {
+            var lights = new Dictionary<int, QPoint>()
+            {
+                { 1, new QPoint(11,20) },
+                { 2, new QPoint(10,22) },
+                { 3, new QPoint(12,20) },
+            };
+            var grid = Y2026.Day6.BuildGrid(Y2026.Day6.ParseConnections(ref input1));
+            Assert.That(h.FindPositionOf(ref grid, 7, lights), Is.EqualTo(new QPoint(12, 22)));
+        }
     }
 }

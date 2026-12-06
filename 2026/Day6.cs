@@ -66,7 +66,7 @@ public class Day6
     }
     #endregion
 
-    private static IReadOnlyDictionary<int, HashSet<int>> ParseConnections(ref string[] data)
+    public static IReadOnlyDictionary<int, HashSet<int>> ParseConnections(ref string[] data)
     {
         var connections = new Dictionary<int, HashSet<int>>();
         foreach (var line in data)
@@ -98,7 +98,8 @@ public class Day6
     private static Matrix<double> Columns(QPoint u, QPoint v) =>
         Matrix<double>.Build.DenseOfRowMajor(2, 2, [ u.X, v.X, u.Y, v.Y ]);
 
-    private QPoint FindPositionOf(ref int[,] grid, int targetId)
+    public QPoint FindPositionOf(ref int[,] grid, int targetId) => FindPositionOf(ref grid, targetId, KnownLights);
+    public QPoint FindPositionOf(ref int[,] grid, int targetId, IReadOnlyDictionary<int, QPoint> knownLights)
     {
         // key: id
         var pos = new Dictionary<int, QPoint>();
@@ -112,7 +113,7 @@ public class Day6
         }
 
         QPoint q1 = pos[1],         q2 = pos[2],         q3 = pos[3];
-        QPoint p1 = KnownLights[1], p2 = KnownLights[2], p3 = KnownLights[3];
+        QPoint p1 = knownLights[1], p2 = knownLights[2], p3 = knownLights[3];
 
         var q = Columns(q2 - q1, q3 - q1);
         var p = Columns(p2 - p1, p3 - p1);
@@ -129,7 +130,7 @@ public class Day6
         if (size * size != connections.Count) throw new InvalidOperationException("graph not square");
         return size;
     }
-    private static int[,] BuildGrid(IReadOnlyDictionary<int, HashSet<int>> connections)
+    public static int[,] BuildGrid(IReadOnlyDictionary<int, HashSet<int>> connections)
     {
         // find size
         var size = FindGridSize(ref connections);
@@ -159,7 +160,7 @@ public class Day6
         return grid;
     }
 
-    private static Dictionary<int, int> FindDistances(
+    public static Dictionary<int, int> FindDistances(
         ref IReadOnlyDictionary<int, HashSet<int>> connections,
         int start)
     {
