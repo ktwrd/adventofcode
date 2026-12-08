@@ -429,4 +429,20 @@ public class UnitTest2026
             Assert.That(h.FindPositionOf(ref grid, 7, lights), Is.EqualTo(new QPoint(12, 22)));
         }
     }
+
+    [Test]
+    public void Day8()
+    {
+        var input = new[]
+        {
+            "Seed: abcde",
+            "Password start: 60",
+            "Password length: 8"
+        };
+
+        var h = new Day8();
+        Assert.That(h.GetPartOne(input), Is.EqualTo("dceacbed"));
+        
+        Assert.That(h.GetPartTwo(input), Is.EqualTo("edebcaac"));
+    }
 }
