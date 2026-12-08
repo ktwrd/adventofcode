@@ -21,7 +21,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 using System.Text;
 
 namespace AdventOfCode.Y2026;
@@ -32,6 +31,8 @@ public class Day8
     , IDayHandler<string, string>
     , IDayHandlerSplit<string, string>
 {
+    #region Boilerplate
+    #region IDayHandler
     public void Run(string[] data, out long partOne, out long partTwo)
     {
         Run(data, out string p1, out string p2);
@@ -46,7 +47,9 @@ public class Day8
         partOne = Process(seed, passStart, targetPassLength);
         partTwo = Process(seed, 100000000000000 + passStart, targetPassLength);
     }
+    #endregion
 
+    #region IDayHandlerSplit
     public void PartOne(string[] data, out string result)
     {
         Parse(data, out var seed, out var passStart, out var targetPassLength);
@@ -57,7 +60,7 @@ public class Day8
         Parse(data, out var seed, out var passStart, out var targetPassLength);
         result = Process(seed, 100000000000000 + passStart, targetPassLength);
     }
-    
+    #endregion
 
     private static void Parse(string[] data, out string seed, out long passStart, out long targetPassLength)
     {
@@ -65,6 +68,7 @@ public class Day8
         passStart = long.Parse(data[1][16..]);
         targetPassLength = long.Parse(data[2][17..]);
     }
+    #endregion
 
 
     private static string Process(string seed, long start, long length)
@@ -72,20 +76,24 @@ public class Day8
         var result = new StringBuilder();
         for (long p = start; p < start + length; p++)
         {
-            var pn = p;
-            var l0 = seed.Length;
-            while (pn > l0)
+            var index = p; // 1-based
+            var seedLength = seed.Length;
+            while (index > seedLength)
             {
-                var m = pn - l0;
-                var n = Math.Floor((Math.Sqrt(8D * m + 1) - 1) / 2D);
-                while (n * (n + 1) / 2D < m) n++;
-                while ((n-1) * n / 2D >= m) n--;
-                var k = m - (n - 1) * n / 2D;
-                pn = Convert.ToInt64(Math.Round(2D * n - k));
+                var shapeIndex = index - seedLength;
+                // delta
+                var delta = Math.Floor((Math.Sqrt(8D * shapeIndex + 1) - 1) / 2D);
+                // figure out row index
+                while (delta * (delta + 1) / 2D < shapeIndex) delta++;
+                while ((delta - 1) * delta / 2D >= shapeIndex) delta--;
+                
+                // column index
+                var colIdx = shapeIndex - (delta - 1) * delta / 2D;
+                index = Convert.ToInt64(Math.Round(2D * delta - colIdx));
             }
 
 
-            result.Append(seed[(int)pn - 1]);
+            result.Append(seed[(int)index - 1]);
         }
         return result.ToString();
     }
