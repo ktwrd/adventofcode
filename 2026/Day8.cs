@@ -21,6 +21,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace AdventOfCode.Y2026;
@@ -33,14 +34,18 @@ public class Day8
 {
     #region Boilerplate
     #region IDayHandler
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public void Run(string[] data, out long partOne, out long partTwo)
     {
-        Run(data, out string p1, out string p2);
+        Parse(data, out var seed, out var passStart, out var targetPassLength);
+        var p1 = Process(seed, passStart, targetPassLength);
+        var p2 = Process(seed, 100000000000000 + passStart, targetPassLength);
         Console.WriteLine("Part1=" + p1);
         Console.WriteLine("Part2=" + p2);
         partOne = 0;
         partTwo = 0;
     }
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public void Run(string[] data, out string partOne, out string partTwo)
     {
         Parse(data, out var seed, out var passStart, out var targetPassLength);
@@ -50,11 +55,13 @@ public class Day8
     #endregion
 
     #region IDayHandlerSplit
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public void PartOne(string[] data, out string result)
     {
         Parse(data, out var seed, out var passStart, out var targetPassLength);
         result = Process(seed, passStart, targetPassLength);;
     }
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public void PartTwo(string[] data, out string result)
     {
         Parse(data, out var seed, out var passStart, out var targetPassLength);
@@ -62,6 +69,7 @@ public class Day8
     }
     #endregion
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void Parse(string[] data, out string seed, out long passStart, out long targetPassLength)
     {
         seed = data[0][6..];
@@ -69,7 +77,6 @@ public class Day8
         targetPassLength = long.Parse(data[2][17..]);
     }
     #endregion
-
 
     private static string Process(string seed, long start, long length)
     {
