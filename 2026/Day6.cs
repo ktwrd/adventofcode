@@ -22,11 +22,12 @@
  * SOFTWARE.
  */
 using System.Collections.Frozen;
+using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 
 namespace AdventOfCode.Y2026;
 
-[Advent(2026, 6)]
+[Advent(2026, 6, CanReuseInput = true)]
 public class Day6
     // : IDayHandler<long, string>
     : IDayHandler
@@ -45,7 +46,6 @@ public class Day6
         
         var u = FindPositionOf(ref grid, 2026);
         Console.WriteLine("2026/Day6/Part2: " + u); // generic IDayHandler broken for execution
-        // partTwo = u.ToString();
     }
     public void Run(string[] data, out long partOne, out QPoint partTwo)
     {
@@ -66,7 +66,7 @@ public class Day6
     }
     #endregion
 
-    public static IReadOnlyDictionary<int, HashSet<int>> ParseConnections(ref string[] data)
+    public static IReadOnlyDictionary<int, int[]> ParseConnections(ref string[] data)
     {
         var connections = new Dictionary<int, HashSet<int>>();
         foreach (var line in data)
@@ -84,7 +84,7 @@ public class Day6
                 connections.ValueAddSafe(x, l);
             }
         }
-        return connections.AsReadOnly();
+        return connections.ToDictionary(e => e.Key, e => e.Value.ToArray()).AsReadOnly();
     }
 
     private readonly FrozenDictionary<int, QPoint> KnownLights
@@ -98,6 +98,7 @@ public class Day6
     private static Matrix<double> Columns(QPoint u, QPoint v) =>
         Matrix<double>.Build.DenseOfRowMajor(2, 2, [ u.X, v.X, u.Y, v.Y ]);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public QPoint FindPositionOf(ref int[,] grid, int targetId) => FindPositionOf(ref grid, targetId, KnownLights);
     public QPoint FindPositionOf(ref int[,] grid, int targetId, IReadOnlyDictionary<int, QPoint> knownLights)
     {
@@ -122,7 +123,7 @@ public class Day6
         return (rot * pos[targetId].ToVector() + trans).ToQPoint();
     }
 
-    private static int FindGridSize(ref IReadOnlyDictionary<int, HashSet<int>> connections)
+    private static int FindGridSize(ref IReadOnlyDictionary<int, int[]> connections)
     {
         var size = Convert.ToInt32(Math.Round(Math.Sqrt(connections.Count)));
         while (size * size > connections.Count) size--;
@@ -130,13 +131,13 @@ public class Day6
         if (size * size != connections.Count) throw new InvalidOperationException("graph not square");
         return size;
     }
-    public static int[,] BuildGrid(IReadOnlyDictionary<int, HashSet<int>> connections)
+    public static int[,] BuildGrid(IReadOnlyDictionary<int, int[]> connections)
     {
         // find size
         var size = FindGridSize(ref connections);
 
 
-        var corners = connections.Where(e => e.Value.Count == 2).Select(e => e.Key).ToArray();
+        var corners = connections.Where(e => e.Value.Length == 2).Select(e => e.Key).ToArray();
         var distA = FindDistances(ref connections, corners[0]);
         Dictionary<int, int>? distB = null;
         foreach (int c in corners)
@@ -161,12 +162,11 @@ public class Day6
     }
 
     public static Dictionary<int, int> FindDistances(
-        ref IReadOnlyDictionary<int, HashSet<int>> connections,
+        ref IReadOnlyDictionary<int, int[]> connections,
         int start)
     {
         // bfs / dijkstra unweighted
         var distance = new Dictionary<int, int>();
-        
         var queue = new PriorityQueue<int, int>();
         queue.Enqueue(start, 0);
         distance[start] = 0;

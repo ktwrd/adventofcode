@@ -26,7 +26,7 @@ using System.Globalization;
 
 namespace AdventOfCode.Y2026;
 
-[Advent(2026, 5)]
+[Advent(2026, 5, CanReuseInput = true)]
 public class Day5
     : IDayHandler
     , IDayHandlerSplit
@@ -38,9 +38,9 @@ public class Day5
         partTwo = PartTwo(ref operations);
     }
 
-    private static ReadOnlySpan<string> ParseOperations(string[] data)
+    private static ReadOnlySpan<char[]> ParseOperations(string[] data)
     {
-        return data[0].Split(' ').Select(e => e[1..^1]).ToArray();
+        return data[0].Split(' ').Select(e => e[1..^1].ToArray()).ToArray();
     }
 
     #region IDayHandlerSplit
@@ -57,7 +57,7 @@ public class Day5
     #endregion
 
     
-    private long PartOne(ref ReadOnlySpan<string> operations)
+    private long PartOne(ref ReadOnlySpan<char[]> operations)
     {
         var count = operations.Length;
         var seen = new HashSet<int>();
@@ -75,7 +75,7 @@ public class Day5
         }
         return result;
     }
-    private long PartTwo(ref ReadOnlySpan<string> operations)
+    private long PartTwo(ref ReadOnlySpan<char[]> operations)
     {
         var seen = new HashSet<int>();
         var queue = new Queue<int>();
@@ -96,7 +96,7 @@ public class Day5
         return seen.Sum();
     }
 
-    private int Process(int value, string instruction)
+    private static int Process(int value, ReadOnlySpan<char> instruction)
     {
         if (instruction.Length == 1)
         {

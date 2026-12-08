@@ -23,7 +23,7 @@
  */
 namespace AdventOfCode.Y2026;
 
-[Advent(2026, 3)]
+[Advent(2026, 3, CanReuseInput = true)]
 public class Day3
     : IDayHandler
     , IDayHandlerSplit

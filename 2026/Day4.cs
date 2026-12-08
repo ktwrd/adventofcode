@@ -26,7 +26,7 @@ using System.Collections.Frozen;
 
 namespace AdventOfCode.Y2026;
 
-[Advent(2026, 4)]
+[Advent(2026, 4, CanReuseInput = true)]
 public class Day4
     : IDayHandler
     , IDayHandlerSplit
@@ -57,7 +57,7 @@ public class Day4
         return result;
     }
 
-    private void ComputeLine(string line, ref long result)
+    private void ComputeLine(ReadOnlySpan<char> line, ref long result)
     {
         // stack size is max 1mb/thread on windows, and 8mb/thread on linux
         // this should be fine... right?

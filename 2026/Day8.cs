@@ -26,7 +26,7 @@ using System.Text;
 
 namespace AdventOfCode.Y2026;
 
-[Advent(2026, 8)]
+[Advent(2026, 8, CanReuseInput = true)]
 public class Day8
     : IDayHandler
     , IDayHandler<string, string>
@@ -80,10 +80,11 @@ public class Day8
 
     private static string Process(string seed, long start, long length)
     {
-        var result = new StringBuilder();
-        for (long p = start; p < start + length; p++)
+        // var result = new StringBuilder();
+        Span<char> result = stackalloc char[(int)length];
+        for (long p = 0; p < length; p++)
         {
-            var index = p; // 1-based
+            var index = p + start; // 1-based
             var seedLength = seed.Length;
             while (index > seedLength)
             {
@@ -98,10 +99,11 @@ public class Day8
                 var colIdx = shapeIndex - (delta - 1) * delta / 2D;
                 index = Convert.ToInt64(Math.Round(2D * delta - colIdx));
             }
+            result[(int)p] = seed[(int)index - 1];
 
-
-            result.Append(seed[(int)index - 1]);
+            // result.Append(seed[(int)index - 1]);
         }
-        return result.ToString();
+        return new string(result);
+        // return result.ToString();
     }
 }

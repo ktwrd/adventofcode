@@ -28,7 +28,7 @@ namespace AdventOfCode.Y2026;
 // NOTE: This was not my first iteration of anything in here.
 // The first commit to this file with an actual solution was maybe
 //   my 2nd or 3rd pass of optimizations.
-[Advent(2026, 2)]
+[Advent(2026, 2, CanReuseInput = true)]
 public class Day2
     : IDayHandler
     , IDayHandlerSplit

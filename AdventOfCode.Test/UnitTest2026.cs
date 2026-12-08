@@ -429,6 +429,24 @@ public class UnitTest2026
             Assert.That(h.FindPositionOf(ref grid, 7, lights), Is.EqualTo(new QPoint(12, 22)));
         }
     }
+    
+    [Test]
+    public void Day7()
+    {
+        var input1 = new[]
+        {
+            "A is at 10606,13707",
+            "B is +17,-161 from A",
+            "C is -91,+60 from D",
+            "E is at 10379,13888",
+            "G is +0,-0 from H",
+            "SHOVEL is between F and C",
+            "F is at 9960,13817",
+            "D is between E and B",
+        };
+        var h = new Day7();
+        Assert.That(h.GetPartOne(input1), Is.EqualTo(new QLPoint(10185,13797)));
+    }
 
     [Test]
     public void Day8()
