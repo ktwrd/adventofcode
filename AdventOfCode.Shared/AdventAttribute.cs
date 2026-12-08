@@ -29,6 +29,11 @@ public class AdventAttribute(int year, int day) : Attribute
     public int Year { get; } = year;
     public int Day { get; } = day;
 
+    /// <summary>
+    /// When true, the input data will NOT be cloned during benchmarking or during execution.
+    /// </summary>
+    public bool CanReuseInput { get; set; }
+
     public bool ValueEquals(AdventAttribute? other)
     {
         if (other == null) return false;
