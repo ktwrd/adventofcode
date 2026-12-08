@@ -34,8 +34,8 @@ public static class Extensions
         types.Add(typeof(BenchmarkWhole<Y2026.Day4>));
         types.Add(typeof(BenchmarkWhole<Y2026.Day5>));
         // types.Add(typeof(BenchmarkWhole<Y2026.Day6>)); // NOTE doesn't actually return value, need to fix
-        // types.Add(typeof(BenchmarkWhole<Y2026.Day7>));
-        // types.Add(typeof(BenchmarkWhole<Y2026.Day8>));
+        types.Add(typeof(BenchmarkWhole<Y2026.Day7, QLPoint, QLPoint>));
+        types.Add(typeof(BenchmarkWhole<Y2026.Day8, string, string>));
         // types.Add(typeof(BenchmarkWhole<Y2026.Day9>));
         // types.Add(typeof(BenchmarkWhole<Y2026.Day10>));
         // types.Add(typeof(BenchmarkWhole<Y2026.Day11>));
@@ -47,6 +47,8 @@ public static class Extensions
         types.Add(typeof(BenchmarkSplit<Y2026.Day4>));
         types.Add(typeof(BenchmarkSplit<Y2026.Day5>));
         types.Add(typeof(BenchmarkSplit<Y2026.Day6, long, QPoint>));
+        types.Add(typeof(BenchmarkSplit<Y2026.Day7, QLPoint, QLPoint>));
+        types.Add(typeof(BenchmarkSplit<Y2026.Day8, string, string>));
         
         return types;
     }
