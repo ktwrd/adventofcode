@@ -21,193 +21,155 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+using System.Globalization;
+using System.Runtime.CompilerServices;
 using MathNet.Numerics.LinearAlgebra;
 
 namespace AdventOfCode.Y2026;
 
-[Advent(2026, 7)]
+[Advent(2026, 7, CanReuseInput = true)]
 public class Day7
     : IDayHandler
     , IDayHandler<QLPoint, QLPoint>
     , IDayHandlerSplit<QLPoint, QLPoint>
 {
+    #region IDayHandler
+    private const string PartOneID = "SHOVEL";
+    private const string PartTwoID = "X";
     public void Run(string[] data, out long partOne, out long partTwo)
     {
         partOne = 0;
         partTwo = 0;
-        Run(data, out QLPoint p1, out QLPoint p2);
+        ProcessData(ref data, out var hints, out var constructed);
+        var p1 = SolveFor(
+            PartOneID.GetHashCode(),
+            hints,
+            constructed);
         Console.WriteLine("Part1 = " + p1 );
+        var p2 = SolveFor(
+            PartTwoID.GetHashCode(),
+            hints,
+            constructed);
         Console.WriteLine("Part2 = " + p2 );
     }
     public void Run(string[] data, out QLPoint partOne, out QLPoint partTwo)
     {
-        partOne = SolvePartOne(data);
-        partTwo = SolvePartTwo(data);
+        ProcessData(ref data, out var hints, out var constructed);
+        partOne = SolveFor(
+            PartOneID.GetHashCode(),
+            hints,
+            constructed);
+        partTwo = SolveFor(
+            PartTwoID.GetHashCode(),
+            hints,
+            constructed);
     }
-
+    #region IDayHandlerSplit
     public void PartOne(string[] data, out QLPoint result)
     {
-        result = SolvePartOne(data);
+        result = SolveFor(data, PartOneID);
     }
     public void PartTwo(string[] data, out QLPoint result)
     {
-        result = SolvePartTwo(data);
+        result = SolveFor(data, PartTwoID);
     }
-    
-    private QLPoint SolvePartOne(string[] data)
+    #endregion
+    #endregion
+
+    private static void ProcessData(
+        ref string[] data,
+        out ReadOnlySpan<IHint> hints,
+        out IReadOnlyDictionary<int, QLPoint> constructed)
     {
-        var validLines = new HashSet<int>();
-        var impossibleLines = new HashSet<int>();
-        var queue = new List<Instruction>(data.Length + 10);
-        var impossibles = new Dictionary<int, int>();
-        var constructed = new Dictionary<string, QLPoint>();
-        var idents = new HashSet<string>();
-        
-        bool has;
-        do
+        var hintSet = new HashSet<IHint>();
+        var constructedDict = new Dictionary<int, QLPoint>();
+        foreach (var line in data)
         {
-            for (int i = 0; i < data.Length; i++)
-            {
-                if (validLines.Contains(i)) continue;
-                if (impossibleLines.Contains(i)) continue;
-                ProcessLine(i, data[i], ref queue, ref constructed, ref idents);
-            }
-            ProcessQueue();
-            has = constructed.ContainsKey("SHOVEL");
-        } while (!has);
-        return constructed["SHOVEL"];
-        
-        void ProcessQueue()
-        {
-            while (queue.Count > 0)
-            {
-                var node = queue[0];
-                if (impossibles.TryGetValue(node.Line, out var impossibleCount))
-                {
-                    if (impossibleCount > 500)
-                    {
-                        queue.Remove(node);
-                        continue;
-                    }
-                }
-                queue.Remove(node);
-                if (node is BetweenHint between)
-                {
-                    if (constructed.TryGetValue(between.Left, out var left) &&
-                        constructed.TryGetValue(between.Right, out var right))
-                    {
-                        var d = new QLPoint(
-                            Math.Max(left.X, right.X) - Math.Min(left.X, right.X),
-                            Math.Max(left.Y, right.Y) - Math.Min(left.Y, right.Y)
-                        );
-                        var n = new QLPoint(
-                            Math.Min(left.X, right.X) + (d.X == 0 ? 1 : d.X / 2),
-                            Math.Min(left.Y, right.Y) + (d.Y == 0 ? 1 : d.Y / 2)
-                        );
-                        constructed[between.Identifier] = n;
-                        validLines.Add(node.Line);
-                        // Console.WriteLine($"between proc {between.Identifier} - {n}");
-                    }
-                    else
-                    {
-                        var leftNode = queue.FirstOrDefault(q => q.Identifier == between.Left);
-                        var rightNode = queue.FirstOrDefault(q => q.Identifier == between.Right);
-                        if (leftNode != null && rightNode != null)
-                        {
-                            queue.Insert(
-                                Math.Max(queue.IndexOf(leftNode), queue.IndexOf(rightNode)) + 1,
-                                node);
-                        }
-                        else
-                        {
-                            // Console.WriteLine("impossible: "+between.Identifier);
-                            impossibles.TryAdd(node.Line, 0);
-                            impossibles[node.Line]++;
-                            if (impossibles[node.Line] > 1000)
-                            {
-                                impossibleLines.Add(node.Line);
-                            }
-                        }
-                    }
-                }
-                else if (node is RelativeHint relative)
-                {
-                    if (constructed.TryGetValue(relative.RelativeTo, out var to))
-                    {
-                        var n = to + relative.Offset;
-                        constructed[relative.Identifier] = n;
-                        validLines.Add(node.Line);
-                    }
-                    else
-                    {
-                        var refNode = queue.FirstOrDefault(q => q.Identifier == relative.RelativeTo);
-                        if (refNode != null)
-                        {
-                            queue.Insert(queue.IndexOf(refNode) + 1, node);
-                        }
-                        else
-                        {
-                            impossibles.TryAdd(node.Line, 0);
-                            impossibles[node.Line]++;
-                            if (impossibles[node.Line] > 1000)
-                            {
-                                impossibleLines.Add(node.Line);
-                            }
-                        }
-                    }
-                }
-            }
+            ProcessLine(line, ref hintSet, ref constructedDict);
         }
+        hints = hintSet.ToArray();
+        constructed = constructedDict.AsReadOnly();
     }
 
-    private QLPoint SolvePartTwo(string[] data)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static QLPoint SolveFor(
+        string[] data,
+        string target)
     {
-        var hints = new List<Instruction>();
-        var constructed = new Dictionary<string, QLPoint>();
-        var identifiers = new HashSet<string>();
-        for (int i = 0; i < data.Length; i++)
-        {
-            ProcessLine(i, data[i], ref hints, ref constructed, ref identifiers);
-        }
+        // index of the target in identifiers. using int instead of string to make stuff FAST
+        ProcessData(ref data, out var hints, out var constructed);
         
-        // build tree of connections/neighbours
-        var neighbours = new Dictionary<string, HashSet<string>>();
-        foreach (var id in identifiers) neighbours[id] = [];
+        return SolveFor(
+            target.GetHashCode(),
+            hints,
+            constructed);
+    }
+    private static Dictionary<int, ReadOnlyMemory<int>> FindNeighbors(
+        ref ReadOnlySpan<IHint> hints)
+    {
+        var neighbors = new Dictionary<int, HashSet<int>>();
         foreach (var hint in hints)
         {
+            neighbors.TryAdd(hint.Identifier, []);
             if (hint is BetweenHint between)
             {
+                neighbors.TryAdd(between.Left, []);
+                neighbors.TryAdd(between.Right, []);
                 Link(between.Identifier, between.Left);
                 Link(between.Identifier, between.Right);
             }
             if (hint is RelativeHint relative)
             {
+                neighbors.TryAdd(relative.RelativeTo, []);
                 Link(relative.Identifier, relative.RelativeTo);
             }
         }
-        void Link(string one, string two)
+        return neighbors.ToDictionary(e => e.Key, e => new ReadOnlyMemory<int>([.. e.Value]));
+        void Link(int one, int two)
         {
-            neighbours[one].Add(two);
-            neighbours[two].Add(one);
+            neighbors[one].Add(two);
+            neighbors[two].Add(one);
         }
+    }
+    private static QLPoint SolveFor(
+        int targetID,
+        ReadOnlySpan<IHint> hints,
+        IReadOnlyDictionary<int, QLPoint> constructed)
+    {
+        // build tree of connections/neighbors
+        var neighbors = FindNeighbors(ref hints);
 
-        // only find things related to "X"
-        var names = new List<string> { "X" };
-        var index = new Dictionary<string, int> { ["X"] = 0 };
+        // only find things related to the target
+        var names = new List<int>(100) { targetID };
+        var index = new Dictionary<int, int>(100) { { targetID, 0 } };
         for (int i = 0; i < names.Count; i++)
         {
-            foreach (var next in neighbours[names[i]])
+            var q = neighbors[names[i]].Length;
+            for (int t = 0; t < q; t++)
             {
-                if (index.TryAdd(next, names.Count)) names.Add(next);
+                if (index.TryAdd(neighbors[names[i]].Span[t], names.Count))
+                {
+                    names.Add(neighbors[names[i]].Span[t]);
+                }
             }
         }
 
-        // points we know the known value of, that are somehow referenced by "X"
-        var knownPositions = constructed.Where(c => index.ContainsKey(c.Key)).ToList();
+        // points we know the known value of, that are somehow referenced by the target
+        ReadOnlySpan<KeyValuePair<int, QLPoint>> knownPositions = constructed.Where(c => index.ContainsKey(c.Key)).ToArray();
         
-        // all hints that are referenced by the dependents of "X"
-        var relatedHints = hints.Where(h => index.ContainsKey(h.Identifier)).ToList();
-        var rows = knownPositions.Count + relatedHints.Count;
+        // all hints that are referenced by the dependents of the target
+        var relatedHintList = new List<IHint>();
+        for (int i = 0; i < hints.Length; i++)
+        {
+            if (index.ContainsKey(hints[i].Identifier))
+            {
+                relatedHintList.Add(hints[i]);
+            }
+        }
+        ReadOnlySpan<IHint> relatedHints = relatedHintList.ToArray();
+        
+
+        var rows = knownPositions.Length + relatedHints.Length;
 
         // one row per rule in the input, one column per identifier.
         var processed = Matrix<double>.Build.Dense(rows, names.Count);
@@ -247,49 +209,67 @@ public class Day7
         }
 
         var solution = processed.Svd().Solve(rulePos);
-        var x = index["X"];
+        var x = index[targetID];
         return new QLPoint(
-            (long)Math.Round(solution[x, 0]),
-            (long)Math.Round(solution[x, 1]));
+            Convert.ToInt64(Math.Round(solution[x, 0])),
+            Convert.ToInt64(Math.Round(solution[x, 1])));
+        
     }
 
-    private void ProcessLine(
-        int index,
-        string line,
-        ref List<Instruction> instructions,
-        ref Dictionary<string, QLPoint> constructed,
-        ref HashSet<string> identifiers)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void ProcessLine(
+        in string line,
+        ref HashSet<IHint> hints,
+        ref Dictionary<int, QLPoint> constructed)
     {
-        var s = line.Split(' ');
-        if (s[2] == "at")
+        ReadOnlySpan<string> split = line.Split(' ');
+        if (split[2][0] == (byte)'a')
         {
-            var p = s.Last().Split(',').Select(int.Parse).ToArray();
-            constructed[s[0]] = new QLPoint(
-                p[0],
-                p[1]
-            );
-            identifiers.Add(s[0]);
+            constructed[split[0].GetHashCode()] = ParsePosition(split[^1]);
         }
-        else if (s[2] == "between")
+        else if (split[2][0] == (byte)'b')
         {
-            var instruction = new BetweenHint(index, s[0], s[3], s[5]);
-            identifiers.Add(instruction.Identifier);
-            identifiers.Add(instruction.Left);
-            identifiers.Add(instruction.Right);
-            instructions.Add(instruction);
+            hints.Add(new BetweenHint(
+                split[0].GetHashCode(),
+                split[3].GetHashCode(),
+                split[5].GetHashCode()));
         }
-        else if (s[2][0] == '-' || s[2][0] == '+')
+        else if (split[2][0] is '-' or '+')
         {
-            var q = s[2].Split(',').Select(e => int.Parse(e.TrimStart('+'))).ToArray();
-            var offset = new QLPoint(q[0], q[1]);
-            var instruction = new RelativeHint(index, s[0], offset, s.Last());
-            identifiers.Add(instruction.Identifier);
-            identifiers.Add(instruction.RelativeTo);
-            instructions.Add(instruction);
+            hints.Add(new RelativeHint(
+                split[0].GetHashCode(),
+                ParsePosition(split[2]),
+                split[^1].GetHashCode()));
         }
     }
     
-    public record RelativeHint(int Line, string Identifier, QLPoint Offset, string RelativeTo) : Instruction(Line, Identifier);
-    public record BetweenHint(int Line, string Identifier, string Left, string Right) : Instruction(Line, Identifier);
-    public record Instruction(int Line, string Identifier);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static QLPoint ParsePosition(in ReadOnlySpan<char> source)
+    {
+        var i = source.IndexOf(',', EqualityComparer<char>.Default);
+        return new QLPoint(
+            source[..i][0] == '+'
+                ? int.Parse(source[..i][1..], NumberStyles.Integer, NumberFormatInfo.InvariantInfo)
+                : int.Parse(source[..i], NumberStyles.Integer, NumberFormatInfo.InvariantInfo),
+            source[(i+1)..][0] == '+'
+                ? int.Parse(source[(i + 1)..][1..], NumberStyles.Integer, NumberFormatInfo.InvariantInfo)
+                : int.Parse(source[(i + 1)..], NumberStyles.Integer, NumberFormatInfo.InvariantInfo));
+    }
+
+    public readonly struct RelativeHint(int ident, QLPoint offset, int relativeTo) : IHint
+    {
+        public int Identifier { get; } = ident;
+        public QLPoint Offset { get; } = offset;
+        public int RelativeTo { get; } = relativeTo;
+    }
+    public readonly struct BetweenHint(int ident, int left, int right) : IHint
+    {
+        public int Identifier { get; } = ident;
+        public int Left { get; } = left;
+        public int Right { get; } = right;
+    }
+    public interface IHint
+    {
+        int Identifier { get; }
+    }
 }
