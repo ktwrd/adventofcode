@@ -58,6 +58,7 @@ public class BenchmarkSplit<TAdvent, TP1, TP2>
 {
     private readonly TAdvent _puzzle = new();
     private string[] _rawInput = [];
+    private bool _recycleInput = false;
     private AdventHandler _adventHandler = null!;
     
     [GlobalSetup]
@@ -69,6 +70,7 @@ public class BenchmarkSplit<TAdvent, TP1, TP2>
             typeof(TAdvent),
             attribute ?? throw new InvalidOperationException($"Could not find AdventAttribute on {typeof(TAdvent)}"));
         _rawInput = _adventHandler.GetData(ref type);
+        _recycleInput = attribute.CanReuseInput;
     }
 
     // NOTE: the parameters are purely for display purposes!
@@ -89,7 +91,7 @@ public class BenchmarkSplit<TAdvent, TP1, TP2>
     [Benchmark]
     public TP1 PartOne()
     {
-        _puzzle.PartOne((string[])_rawInput.Clone(), out var result);
+        _puzzle.PartOne(_recycleInput ? _rawInput : (string[])_rawInput.Clone(), out var result);
         return result;
     }
     
@@ -103,7 +105,7 @@ public class BenchmarkSplit<TAdvent, TP1, TP2>
     [Benchmark]
     public TP2 PartTwo()
     {
-        _puzzle.PartTwo((string[])_rawInput.Clone(), out var result);
+        _puzzle.PartTwo(_recycleInput ? _rawInput : (string[])_rawInput.Clone(), out var result);
         return result;
     }
 }

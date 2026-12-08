@@ -56,6 +56,7 @@ public class BenchmarkWhole<TAdvent, TP1, TP2>
 {
     private readonly TAdvent _puzzle = new();
     private string[] _rawInput = [];
+    private bool _recycleInput = false;
 
     [GlobalSetup]
     public void Setup()
@@ -66,6 +67,7 @@ public class BenchmarkWhole<TAdvent, TP1, TP2>
             typeof(TAdvent),
             attribute ?? throw new InvalidOperationException($"Could not find AdventAttribute on {typeof(TAdvent)}"));
         _rawInput = adventHandler.GetData(ref type);
+        _recycleInput = attribute.CanReuseInput;
     }
     
     // NOTE: the parameters are purely for display purposes!
@@ -86,7 +88,7 @@ public class BenchmarkWhole<TAdvent, TP1, TP2>
     [Benchmark]
     public (TP1, TP2) Solve()
     {
-        _puzzle.Run((string[])_rawInput.Clone(), out var p1, out var p2);
+        _puzzle.Run(_recycleInput ? _rawInput : (string[])_rawInput.Clone(), out var p1, out var p2);
         return (p1, p2);
     }
 }
