@@ -27,65 +27,47 @@ using System.Text;
 namespace AdventOfCode.Y2026;
 
 [Advent(2026, 8)]
-public class Day8 : IDayHandler
+public class Day8
+    : IDayHandler
+    , IDayHandler<string, string>
+    , IDayHandlerSplit<string, string>
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
-        var seed = data[0][6..];
-        var passStart = int.Parse(data[1][16..]);
-        var targetPassLen = int.Parse(data[2][17..]);
-        Console.WriteLine("seed=" + seed);
-        Console.WriteLine("passStart=" + passStart);
-        Console.WriteLine("targetPassLen=" + targetPassLen);
-
-        var p1 = ProcessPartOne(seed, passStart, targetPassLen);
+        Run(data, out string p1, out string p2);
         Console.WriteLine("Part1=" + p1);
-        var p2 = ProcessPartTwo(seed, 100000000000000 + passStart, targetPassLen);
         Console.WriteLine("Part2=" + p2);
-
         partOne = 0;
         partTwo = 0;
     }
-
-    private string ProcessPartOne(string seed, long passStart, long targetPassLen)
+    public void Run(string[] data, out string partOne, out string partTwo)
     {
-        var windowSize = 1;
-        var windowOffset = 0;
-
-        ReadOnlySpan<char> str = seed.ToCharArray();
-        do
-        {
-            var iq = new char[windowSize];
-            for (int i = 0; i < windowSize; i++)
-            {
-                iq[i] = str[i];
-            }
-            Array.Reverse(iq);
-
-            var q = new char[(str.Length - 1) + windowSize];
-            for (int i = 1; i < str.Length; i++)
-            {
-                q[i-1] = str[i];
-            }
-            Array.Copy(iq, 0, q, str.Length - 1, iq.Length);
-            str = q;
-            // Console.WriteLine($"{windowSize},{windowOffset} - {new string(str.ToArray())}");
-            windowSize++;
-            windowOffset++;
-        } while(str.Length < passStart + targetPassLen);
-
-        var result = new char[targetPassLen];
-
-        var resultStart = passStart - 1 - windowOffset;
-        for (long i = 0; i < targetPassLen; i++)
-        {
-            result[i] = str[(int)i + (int)resultStart];
-        }
-
-        return new string(result);
+        Parse(data, out var seed, out var passStart, out var targetPassLength);
+        partOne = Process(seed, passStart, targetPassLength);
+        partTwo = Process(seed, 100000000000000 + passStart, targetPassLength);
     }
 
-    private string ProcessPartTwo(string seed, long start, long length)
+    public void PartOne(string[] data, out string result)
+    {
+        Parse(data, out var seed, out var passStart, out var targetPassLength);
+        result = Process(seed, passStart, targetPassLength);;
+    }
+    public void PartTwo(string[] data, out string result)
+    {
+        Parse(data, out var seed, out var passStart, out var targetPassLength);
+        result = Process(seed, 100000000000000 + passStart, targetPassLength);
+    }
+    
+
+    private static void Parse(string[] data, out string seed, out long passStart, out long targetPassLength)
+    {
+        seed = data[0][6..];
+        passStart = long.Parse(data[1][16..]);
+        targetPassLength = long.Parse(data[2][17..]);
+    }
+
+
+    private static string Process(string seed, long start, long length)
     {
         var result = new StringBuilder();
         for (long p = start; p < start + length; p++)
@@ -107,43 +89,4 @@ public class Day8 : IDayHandler
         }
         return result.ToString();
     }
-
-    /*
-    
-    public void Run(string[] data, out long partOne, out long partTwo)
-    {
-        var seed = data[0][6..];
-        var passStart = int.Parse(data[1][16..]);
-        var targetPassLen = int.Parse(data[2][17..]);
-        Console.WriteLine("seed=" + seed);
-        Console.WriteLine("passStart=" + passStart);
-        Console.WriteLine("targetPassLen=" + targetPassLen);
-
-        var step = 1;
-        var windowSize = 1;
-        var windowOffset = 0;
-
-        var str = new List<char>(seed);
-        do
-        {
-            var q = new char[windowSize];
-            for (int x = 0; x < windowSize; x++)
-            {
-                q[x] = str[x + windowOffset];
-            }
-            str.AddRange(q.Reverse());
-            Console.WriteLine($"{windowSize},{windowOffset} - {new string(str.ToArray())}");
-            step++;
-            windowSize++;
-            windowOffset++;
-        } while(str.Count < passStart + targetPassLen);
-
-        var p1 = new string(str.ToArray()).Substring(passStart-1, targetPassLen);
-        Console.WriteLine(p1);
-
-
-        partOne = 0;
-        partTwo = 0;
-    }
-    */
 }

@@ -26,17 +26,32 @@ using MathNet.Numerics.LinearAlgebra;
 namespace AdventOfCode.Y2026;
 
 [Advent(2026, 7)]
-public class Day7 : IDayHandler
+public class Day7
+    : IDayHandler
+    , IDayHandler<QLPoint, QLPoint>
+    , IDayHandlerSplit<QLPoint, QLPoint>
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
         partOne = 0;
         partTwo = 0;
-
-        var p1 = SolvePartOne(data);
+        Run(data, out QLPoint p1, out QLPoint p2);
         Console.WriteLine("Part1 = " + p1 );
-        var p2 = SolvePartTwo(data);
         Console.WriteLine("Part2 = " + p2 );
+    }
+    public void Run(string[] data, out QLPoint partOne, out QLPoint partTwo)
+    {
+        partOne = SolvePartOne(data);
+        partTwo = SolvePartTwo(data);
+    }
+
+    public void PartOne(string[] data, out QLPoint result)
+    {
+        result = SolvePartOne(data);
+    }
+    public void PartTwo(string[] data, out QLPoint result)
+    {
+        result = SolvePartTwo(data);
     }
     
     private QLPoint SolvePartOne(string[] data)
