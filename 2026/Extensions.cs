@@ -39,7 +39,7 @@ public static class Extensions2026
         types.Add(typeof(Day6));
         types.Add(typeof(Day7));
         types.Add(typeof(Day8));
-        // types.Add(typeof(Day9));
+        types.Add(typeof(Day9)); // DO NOT BENCHMARK THIS!!!! 30GB OF MEMORY!!!! FUUUUUUUUUUUCK
         // types.Add(typeof(Day10));
         // types.Add(typeof(Day11));
         // types.Add(typeof(Day12));
