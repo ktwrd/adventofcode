@@ -21,7 +21,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 using System.Collections.Frozen;
 using Spectre.Console;
 
@@ -32,23 +31,28 @@ public class Day10 : IDayHandler
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
-        partOne = 0;
-        partTwo = 0;
-
         var regions = ParseRegions(data);
-
+        
         long x = 1;
+        long q = 1;
+        var distanceList = new List<FrozenDictionary<QPoint, int>>();
         foreach (var region in regions)
         {
-            x *= FindBest(region.Grid);
+            var (s, distances) = FindBest(region.Grid);
+            x *= s;
+            Console.WriteLine("P1: " + x);
+            distanceList.Add(distances.ToFrozenDictionary());
         }
-
         partOne = x;
-
-        partTwo = ProcessPartTwo(ParseForPartTwo(regions[0].Grid));
+        for (int i = 0; i < regions.Length; i++)
+        {
+            q *= SolvePartTwo(regions[i].Grid, distanceList[i]);
+            Console.WriteLine("P2: " + q);
+        }
+        partTwo = q;
     }
 
-    public long FindBest(MazeElement[,] maze /* , int[] wallsX */)
+    public (long Sum, Dictionary<QPoint, int> Distances) FindBest(MazeElement[,] maze)
     {
         var startPoints = new HashSet<QPoint>();
         var shelters = new HashSet<QPoint>();
@@ -58,8 +62,7 @@ public class Day10 : IDayHandler
             {
                 if (maze[x,y] == MazeElement.Start)
                 {
-                    var s = new QPoint(x, y);
-                    startPoints.Add(s);
+                    startPoints.Add(new QPoint(x, y));
                 }
                 else if (maze[x, y] == MazeElement.End)
                 {
@@ -69,164 +72,119 @@ public class Day10 : IDayHandler
         }
 
         long result = 0;
+        var distDict = new Dictionary<QPoint, int>();
         foreach (var startPoint in startPoints)
         {
-            var queue = new Queue<(QPoint Robot, long Distance)>();
-            queue.Enqueue((startPoint, 0));
+            var queue = new Stack<(QPoint Robot, long Distance)>();
             var seen = new HashSet<QPoint>();
+            
+            queue.Push((startPoint, 0));
             while (queue.Count > 0)
             {
-                var (pos, dist) = queue.Dequeue();
-                if (seen.Contains(pos))
-                {
-                    continue;
-                }
+                var (pos, dist) = queue.Pop();
                 seen.Add(pos);
+                distDict[pos] = (int)dist;
 
 
                 if (shelters.Contains(pos))
                 {
-                    // Console.WriteLine("found: " + pos);
                     result += dist;
-                    break;
                 }
 
-                var directions = new[]
-                {
-                    new QPoint(-1,  0),
-                    new QPoint( 1,  0),
-                    new QPoint( 0,  1),
-                    new QPoint( 0, -1),
-                };
                 foreach (var dir in directions)
                 {
                     var next = pos + dir;
-                    if (AdventHelper.InsideBounds(maze, next) &&
-                        maze[next.X, next.Y] != MazeElement.Wall)
+                    if (maze[next.X, next.Y] != MazeElement.Wall &&
+                        !seen.Contains(next))
                     {
-                        queue.Enqueue((next, dist + 1));
+                        queue.Push((next, dist + 1));
                     }
                 }
             }
-            // results.Add((seen, bestPath));
         }
     
-        return result;
-        // return results.Sum(e => e.BestPath.Count);
+        return (result, distDict);
     }
 
-    private long ProcessPartTwo(List<MazeElement>[,] maze)
+    private static void FindSheltersAndStartPoints(
+        MazeElement[,] maze,
+        out HashSet<QPoint> robots,
+        out FrozenSet<QPoint> shelters,
+        out FrozenDictionary<QPoint, MazeElement> mazeDict)
     {
-        var startPoints = new HashSet<QPoint>();
-        var shelters = new HashSet<QPoint>();
+        robots = [];
+        var shelterSet = new HashSet<QPoint>();
+        var wMazeDict = new Dictionary<QPoint, MazeElement>();
         for (int x = 0; x < maze.GetLength(0); x++)
         {
             for (int y = 0; y < maze.GetLength(1); y++)
             {
-                if (x == 1 && y == 0)
-                foreach (var p in maze[x,y])
-                {
-                    Console.WriteLine($"{p}: {x} {y}");
-                }
-                if (maze[x,y].All(q => q == MazeElement.Start))
-                {
-                    var s = new QPoint(x, y);
-                    startPoints.Add(s);
-                    Console.WriteLine("Start point: " + s);
-                }
-                else if (maze[x, y].All(q => q == MazeElement.End))
-                {
-                    shelters.Add(new(x,y));
-                    Console.WriteLine("End point: " + new QPoint(x, y));
-                }
+                var p = new QPoint(x, y);
+                if (maze[x, y] == MazeElement.Start) robots.Add(p);
+                else if (maze[x, y] == MazeElement.End) shelterSet.Add(p);
+                wMazeDict[p] = maze[x,y];
             }
         }
-
-        
-        long result = 0;
-        var queue = new Queue<(QPoint Robot, long Distance)>();
-        queue.Enqueue((startPoints.First(), 0));
-        var seen = new HashSet<QPoint>();
-        while (queue.Count > 0)
-        {
-            var (pos, dist) = queue.Dequeue();
-            if (seen.Contains(pos))
-            {
-                continue;
-            }
-            seen.Add(pos);
-
-
-            if (shelters.Contains(pos))
-            {
-                result += dist;
-                break;
-            }
-
-            var directions = new[]
-            {
-                new QPoint(-1,  0),
-                new QPoint( 1,  0),
-                new QPoint( 0,  1),
-                new QPoint( 0, -1),
-            };
-            foreach (var dir in directions)
-            {
-                var next = pos + dir;
-                if (AdventHelper.InsideBounds(maze, next) && maze[next.X, next.Y].All(x => x != MazeElement.Wall))
-                {
-                    queue.Enqueue((next, dist + 1));
-                }
-            }
-        }
-
-        return result;
+        shelters = shelterSet.ToFrozenSet();
+        mazeDict = wMazeDict.ToFrozenDictionary();
     }
 
-    private List<MazeElement>[,] ParseForPartTwo(MazeElement[,] maze)
+    // A*
+    private int SolvePartTwo(in MazeElement[,] maze, FrozenDictionary<QPoint, int> distances)
     {
-        var wallsX = new List<int>();
-        for (int x = 0; x < maze.GetLength(0); x++)
+        FindSheltersAndStartPoints(maze, out var _, out var _, out var oMM);
+        var robots = oMM.Where(e => e.Value == MazeElement.Start).Select(e => e.Key).ToHashSet();
+        var shelters = oMM.Where(e => e.Value == MazeElement.End).Select(e => e.Key).ToHashSet();
+        var mazeMap = oMM.Where(e => e.Value != MazeElement.Wall).ToFrozenDictionary(e => e.Key, e => e.Value);
+
+        var heap = new PriorityQueue<HashSet<QPoint>, int>();
+        var targetScore = new Dictionary<HashSet<QPoint>, int>(HashSet<QPoint>.CreateSetComparer())
         {
-            var count = 0;
-            for (int y = 0; y < maze.GetLength(1); y++)
+            [robots] = 0
+        };
+        // var visited = new HashSet<HashSet<QPoint>>(HashSet<QPoint>.CreateSetComparer());
+        
+        heap.Enqueue(robots, GetMaxDist(robots, distances));
+        while (heap.TryDequeue(out var locations, out var _))
+        {
+            if (locations.SetEquals(shelters)) return targetScore[locations];
+            
+            foreach (var next in directions.Select(direction => CreateMoves(mazeMap, locations, direction)))
             {
-                if (maze[x, y] == MazeElement.Wall)
+                var nextScore = targetScore[locations] + 1;
+                if (nextScore < targetScore.GetValueOrDefault(next, int.MaxValue))
                 {
-                    count++;
+                    targetScore[next] = targetScore[locations] + 1;
+                    // if (visited.Add(next))
+                    heap.Enqueue(next, targetScore[next] + GetMaxDist(next, distances));
                 }
             }
-            if (count == maze.GetLength(1))
-            {
-                wallsX.Add(x);
-            }
         }
-
-        
-        PrintGrid(maze);
-
-        var width = wallsX[1];
-        var height = maze.GetLength(1);
-        var relativeGrids = new List<MazeElement>[width, height];
-        for (int x = 0; x < width; x++) for (int y = 0; y < height; y++)
-        {
-            relativeGrids[x, y] = [];
-        }
-        
-        for (int rx = 0; rx < maze.GetLength(0); rx++)
-        {
-            var x = rx % width;
-            for (int y = 0; y < height; y++)
-            {
-                relativeGrids[x, y].Add(maze[rx, y]);
-            }
-        }
-
-        PrintGrid(relativeGrids);
-
-
-        return relativeGrids;
+        return -1;
     }
+    private static int GetMaxDist(in IEnumerable<QPoint> locations, FrozenDictionary<QPoint, int> distances)
+        => locations.Max(a => distances[a]);
+    private static HashSet<QPoint> CreateMoves(
+        in FrozenDictionary<QPoint, MazeElement> maze,
+        in IEnumerable<QPoint> robots,
+        QPoint offset)
+    {
+        var s = new HashSet<QPoint>();
+        foreach (var (robot, next) in robots.Select(robot => (robot, new QPoint(robot.X + offset.X, robot.Y + offset.Y))))
+        {
+            s.Add(maze.GetValueOrDefault(next, MazeElement.Wall) == MazeElement.Wall
+                ? robot : next);
+        }
+        return s;
+    }
+
+    private readonly FrozenSet<QPoint> directions = [
+        new QPoint( 0,  1),
+        new QPoint(-1,  0),
+        new QPoint( 0, -1),
+        new QPoint( 1,  0),
+    ];
+
     private static void PrintGrid(List<MazeElement>[,] grid)
     {
         var width = grid.GetLength(0);
@@ -266,61 +224,6 @@ public class Day10 : IDayHandler
         AnsiConsole.Write(table);
     }
     
-    /*
-    public (Dictionary<(QPoint position, QPoint direction), long> seen, List<QPoint> bestPath) Find(MazeElement[,] maze)
-    {
-        var bestScore = long.MaxValue;
-        var bestPath = new List<QPoint>();
-        var queue = new Queue<(QPoint position, QPoint direction, List<QPoint> path, long score)>();
-        queue.Enqueue((_start, new(1, 0), [], 0));
-
-        var seen = new Dictionary<(QPoint position, QPoint direction), long>();
-        while (queue.Count > 0)
-        {
-            var (position, direction, path, score) = queue.Dequeue();
-            if (seen.ContainsKey((position, direction)))
-            {
-                if (seen[(position, direction)] < score)
-                {
-                    continue;
-                }
-            }
-            
-            seen[(position, direction)] = score;
-
-            if (position == _end)
-            {
-                if (score < bestScore)
-                {
-                    bestScore = score;
-                    bestPath.Clear();
-                    bestPath.AddRange(path);
-                }
-                else if (score == bestScore)
-                {
-                    bestPath.AddRange(path.Where(e => bestPath.Contains(e) == false));
-                }
-
-                continue;
-            }
-            
-            var newpos = new QPoint(position.X + direction.X, position.Y + direction.Y);
-            if (AdventHelper.InsideBounds(maze, newpos))
-            {
-                if (maze[newpos.X, newpos.Y] != MazeElement.Wall)
-                {
-                    queue.Enqueue((newpos, direction, [..path, position], score + 1));
-                }
-            }
-            
-            queue.Enqueue((position, new QPoint(direction.Y, -direction.X), path, score + 1000));
-            queue.Enqueue((position, new QPoint(-direction.Y, direction.X), path, score + 1000));
-        }
-
-        return (seen, bestPath);
-    }
-    */
-
     private SGrid[] ParseRegions(string[] data)
     {
         var rl = new List<string[]>();

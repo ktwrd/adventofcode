@@ -52,10 +52,10 @@ public readonly struct QPoint(int x, int y)
     {
         return string.Format(FormatPoint, X, Y);
     }
-    private const string TypeIdent = nameof(QRectangle);
+    private const string TypeIdent = nameof(QPoint);
     public override int GetHashCode()
     {
-        return HashCode.Combine(TypeIdent.GetHashCode(), X.GetHashCode(), Y.GetHashCode());
+        return HashCode.Combine(X.GetHashCode(), Y.GetHashCode());
     }
     
     private static bool ValueEquals(QPoint? left, QPoint? right)
@@ -80,6 +80,7 @@ public readonly struct QPoint(int x, int y)
     
     public static QPoint operator +(QPoint self, int other)    => new(self.X + other, self.Y + other);
     public static QPoint operator -(QPoint self, int other)    => new(self.X - other, self.Y - other);
+    public static QPoint operator *(QPoint self, int scale)    => new(self.X * scale, self.Y * scale);
     
     
     public static QDPoint operator +(QPoint self, float right)  => new(self.X + right, self.Y + right);
@@ -90,7 +91,7 @@ public readonly struct QPoint(int x, int y)
     public bool Equals(QPoint other) => ValueEquals(this, other);
     public override bool Equals([NotNullWhen(true)] object? obj)
     {
-        if (obj is QPoint point) return ValueEquals(this, point);
+        if (obj is QPoint point) return point.X == X && point.Y == Y;
         return false;
     }
     #endregion
