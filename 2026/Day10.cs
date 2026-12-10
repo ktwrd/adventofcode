@@ -29,6 +29,7 @@ namespace AdventOfCode.Y2026;
 [Advent(2026, 10)]
 public class Day10
     : IDayHandler
+    , IDayHandlerSplit
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
@@ -38,6 +39,15 @@ public class Day10
             partOne *= FindBest(region);
             partTwo *= SolvePartTwo(region);
         }
+    }
+
+    public void PartOne(string[] data, out long result)
+    {
+        result = ParseRegions(data).Select(FindBest).Multiply();
+    }
+    public void PartTwo(string[] data, out long result)
+    {
+        result = ParseRegions(data).Select(SolvePartTwo).Multiply();
     }
 
     public long FindBest(FrozenDictionary<QPoint, MazeElement> maze)
