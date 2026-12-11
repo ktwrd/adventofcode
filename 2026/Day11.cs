@@ -22,31 +22,31 @@
  * SOFTWARE.
  */
 #pragma warning disable CS8509 // The switch expression does not handle all possible values of its input type (it is not exhaustive).
-
 namespace AdventOfCode.Y2026;
 
-[Advent(2026, 11)]
+[Advent(2026, 11, CanReuseInput = true)]
 public class Day11
     : IDayHandler
     , IDayHandlerSplit
 {
+    #region IDayHandler
     public void Run(string[] data, out long partOne, out long partTwo)
     {
-        // partOne = SolveFor(ref data, 2026);
-        partOne = SolveForNoAllocation(ref data, 2026);
+        partOne = SolveFor(ref data, 2026);
         partTwo = SolveBackwards(ref data, 2026);
     }
 
     public void PartOne(string[] data, out long result)
     {
-        result = SolveForNoAllocation(ref data, 2026);
+        result = SolveFor(ref data, 2026);
     }
     public void PartTwo(string[] data, out long result)
     {
         result = SolveBackwards(ref data, 2026);
     }
+    #endregion
 
-    private long SolveForNoAllocation(ref string[] program, long start)
+    private static long SolveFor(ref string[] program, long start)
     {
         long accumulator = start;
         for (int i = 0; i < program.Length; i++)
@@ -58,7 +58,8 @@ public class Day11
         return accumulator;
     }
 
-    private bool CheckIfShouldSkip(ReadOnlySpan<char> line, ref long accumulator)
+    private const int ixStart = 5; // index of the first space after the first '='
+    private static bool CheckIfShouldSkip(ReadOnlySpan<char> line, ref long accumulator)
     {
         var ix = line.IndexOf('i');
         if (ix == -1) return false;
@@ -66,14 +67,13 @@ public class Day11
         var f1 = line.IndexOf(' ', f0 + 1);
         return (byte)line[f0+1] switch
         {
-            (byte)'>' => accumulator > long.Parse(line[(f1 + 1)..]),
-            (byte)'<' => accumulator < long.Parse(line[(f1 + 1)..]),
+            (byte)'>' => accumulator < long.Parse(line[(f1 + 1)..]),
+            (byte)'<' => accumulator > long.Parse(line[(f1 + 1)..]),
             _ => throw new NotImplementedException("ifOp: " + new string(line.Slice(f0 + 1, f1 - f0))),
-        } == false;
+        };
     }
 
-    private const int ixStart = 5; // index of the first space after the first '='
-    private long EvaluateOperation(ReadOnlySpan<char> line, in long accumulator)
+    private static long EvaluateOperation(ReadOnlySpan<char> line, in long accumulator)
     {
         var space0 = line.IndexOf(' ', ixStart + 1);
         var space1 = line.IndexOf(' ', space0 + 1);
@@ -88,102 +88,54 @@ public class Day11
         };
     }
 
-    private long SolveFor(ref string[] program, long start)
+    private readonly record struct IntervalItem(long Left, long Right);
+
+    private static long SolveBackwards(ref string[] program, long produceTarget)
     {
-        long accumulator = start;
-        foreach (var line in program)
+        var intervals = new List<IntervalItem>()
         {
-            // split by spaces to more easily work with stuff.
-            // could do less allocation by checking indexes
-            ReadOnlySpan<string> segments = line.Split(' ');
-            
-            // statements w/o a filter are always 5 in length, with a filter it's 4
-            if (segments.Length == 9)
-            {
-                // not checking for the leftmost part in the condition since
-                // it's always the accumulator.
-                if ((byte)segments[7][0] switch
-                {
-                    (byte)'>' => accumulator > long.Parse(segments[8]),
-                    (byte)'<' => accumulator < long.Parse(segments[8]),
-                    _ => throw new NotImplementedException("ifOp: " + segments[7]),
-                } == false) continue;
-
-
-                // NOTE if the positions are swapped,
-                //      use this code, and comment out the block above;
-                /*
-                // check for first character, since it'll always be "acc"
-                // and i can assume it's that when the first character is "a"
-                var condLeft = segments[6][0] == 'a' ? accumulator : long.Parse(segments[6]);
-                var condRight = segments[8][0] == 'a' ? accumulator : long.Parse(segments[8]);
-                if ((byte)segments[7][0] switch
-                {
-                    (byte)'>' => condLeft > condRight,
-                    (byte)'<' => condLeft < condRight,
-                    _ => throw new NotImplementedException("ifOp: " + segments[7]),
-                } == false) continue;
-                */
-            }
-
-            // for people who don't know C#; there's no need to make separate variable
-            // to store the new value since it gets modified after the new value is made
-
-            // for addition statements, the accumulator is always on the left
-            // for subtraction, it's always on the right
-            accumulator = (byte)segments[3][0] switch
-            {
-                (byte)'+' => accumulator + long.Parse(segments[4]),
-                (byte)'-' => long.Parse(segments[2]) - accumulator,
-                _ => throw new NotImplementedException("setOp: " + segments[3])
-            };
-
-            // NOTE once again, if the positions are somehow swapped,
-            //      use this code, and comment out the old code;
-            /*
-            // once again, the same assumptions are made when checking to use the accumulator value or not
-            var segLeft = segments[2][0] == 'a' ? accumulator : long.Parse(segments[2]);
-            var segRight = segments[4][0] == 'a' ? accumulator : long.Parse(segments[4]);
-            accumulator = (byte)segments[3][0] switch
-            {
-                (byte)'+' => segLeft + segRight,
-                (byte)'-' => segLeft - segRight,
-                _ => throw new NotImplementedException("setOp: " + segments[3])
-            };
-            */
-        }
-        return accumulator;
-    }
-
-    private long SolveBackwards(ref string[] program, long produceTarget)
-    {
-        var intervals = new List<(long, long)>()
-        {
-            (produceTarget, produceTarget)
+            new(produceTarget, produceTarget)
         };
-        foreach (ReadOnlySpan<string> line in program.Select(q => q.Split(' ')).Reverse())
+        foreach (ReadOnlySpan<char> line in program.Reverse())
         {
             byte ifOpe = 0;
             long ifRight = 0;
-            if (line.Length == 9)
+            
+            var space0 = line.IndexOf(' ', ixStart + 1);
+            var space1 = line.IndexOf(' ', space0 + 1);
+            var space2 = line.IndexOf(' ', space1 + 1);
+            if (space2 == -1) space2 = line.Length;
+            space2 -= 1;
+            
+            var ifIndex = line.IndexOf('i');
+            int f0, f1 = -1;
+            if (ifIndex != -1)
             {
-                ifOpe = (byte)line[7][0]; // cast char into byte
-                ifRight = long.Parse(line[8]);
+                f0 = line.IndexOf(' ', ifIndex + 3);
+                f1 = line.IndexOf(' ', f0 + 1);
+                ifOpe = (byte)line[f0 + 1];
+                ifRight = long.Parse(line[(f1 + 1)..]);
             }
 
-            var ope = line[3][0];
-            var isAdd = ope == '+';
-            var equationValue = long.Parse(ope == '+' ? line[4] : line[2]);
+            // var ope = line[space0 + 1];
+            // var isAdd = ope == '+';
+            var equationValue = long.Parse(line[space0 + 1] == '+'
+                ? line.Slice(space1 + 1, space2 - space1)
+                : line.Slice(ixStart + 1, space0 - ixStart)
+            );
 
-            var nextIntervals = new List<(long, long)>();
+            var nextIntervals = new List<IntervalItem>();
             foreach (var (left, right) in intervals)
             {
-                long prevLeft, prevRight, prevLeftCond, prevRightCond;
+                // long prevLeft, prevRight, prevLeftCond, prevRightCond;
+                long prevLeft, prevRight;
                 
-                prevLeftCond = prevLeft = isAdd ? left - equationValue : equationValue - right;
-                prevRightCond = prevRight = isAdd ? right - equationValue : equationValue - left;
+                long prevLeftCond = prevLeft = line[space0 + 1] == '+' ? left - equationValue : equationValue - right;
+                long prevRightCond = prevRight = line[space0 + 1] == '+' ? right - equationValue : equationValue - left;
+                // prevLeftCond = prevLeft = isAdd ? left - equationValue : equationValue - right;
+                // prevRightCond = prevRight = isAdd ? right - equationValue : equationValue - left;
 
-                if (ifOpe > 0)
+                if (ifOpe != 0)
                 {
                     prevLeftCond = ifOpe switch
                     {
@@ -199,7 +151,7 @@ public class Day11
 
                 if (prevLeftCond <= prevRightCond)
                 {
-                    nextIntervals.Add((prevLeftCond, prevRightCond));
+                    nextIntervals.Add(new(prevLeftCond, prevRightCond));
                 }
 
                 if (ifOpe != 0)
@@ -216,35 +168,35 @@ public class Day11
                     };
 
                     if (prevLeftCond <= prevRightCond)
-                        nextIntervals.Add((prevLeftCond, prevRightCond));
+                        nextIntervals.Add(new(prevLeftCond, prevRightCond));
                 }
             }
-        
+
             intervals.Clear();
-            foreach (var (curLeft, curRight) in nextIntervals.OrderBy(e => e.Item1).ThenBy(e => e.Item2))
+            foreach (var (curLeft, curRight) in nextIntervals.OrderBy(e => e.Left))
             {
-                if (intervals.Count < 1)
+                if (intervals.Count == 0)
                 {
-                    intervals.Add((curLeft, curRight));
+                    intervals.Add(new(curLeft, curRight));
                 }
                 else
                 {
-                    var lastRight = intervals[^1].Item2;
+                    var (lastLeft, lastRight) = intervals[^1];
                     if (curLeft <= lastRight + 1)
                     {
-                        intervals[^1] = (
-                            intervals[^1].Item1,
+                        intervals[^1] = new(
+                            lastLeft,
                             Math.Max(lastRight, curRight)
                         );
                     }
                     else
                     {
-                        intervals.Add((curLeft, curRight));
+                        intervals.Add(new(curLeft, curRight));
                     }
                 }
             }
         }
-    
-        return intervals.Sum(q => q.Item2 - q.Item1 + 1);
+
+        return intervals.Sum(q => q.Right - q.Left + 1);
     }
 }
