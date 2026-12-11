@@ -30,6 +30,12 @@ namespace AdventOfCode;
 
 public static class Extensions
 {
+    public static int IndexOf<T>(this ReadOnlySpan<T> span, T value, int startIndex)
+        where T : IEquatable<T>
+    {
+        int index = span[startIndex..].IndexOf(value);
+        return index == -1 ? -1 : startIndex + index;
+    }
     extension(QVector3 self)
     {
         [PublicAPI]

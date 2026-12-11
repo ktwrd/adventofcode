@@ -32,17 +32,60 @@ public class Day11
 {
     public void Run(string[] data, out long partOne, out long partTwo)
     {
-        partOne = SolveFor(ref data, 2026);
+        // partOne = SolveFor(ref data, 2026);
+        partOne = SolveForNoAllocation(ref data, 2026);
         partTwo = SolveBackwards(ref data, 2026);
     }
 
     public void PartOne(string[] data, out long result)
     {
-        result = SolveFor(ref data, 2026);
+        result = SolveForNoAllocation(ref data, 2026);
     }
     public void PartTwo(string[] data, out long result)
     {
         result = SolveBackwards(ref data, 2026);
+    }
+
+    private long SolveForNoAllocation(ref string[] program, long start)
+    {
+        long accumulator = start;
+        for (int i = 0; i < program.Length; i++)
+        {
+            if (CheckIfShouldSkip(program[i], ref accumulator))
+                continue;
+            accumulator = EvaluateOperation(program[i], accumulator);
+        }
+        return accumulator;
+    }
+
+    private bool CheckIfShouldSkip(ReadOnlySpan<char> line, ref long accumulator)
+    {
+        var ix = line.IndexOf('i');
+        if (ix == -1) return false;
+        var f0 = line.IndexOf(' ', ix + 3);
+        var f1 = line.IndexOf(' ', f0 + 1);
+        return (byte)line[f0+1] switch
+        {
+            (byte)'>' => accumulator > long.Parse(line[(f1 + 1)..]),
+            (byte)'<' => accumulator < long.Parse(line[(f1 + 1)..]),
+            _ => throw new NotImplementedException("ifOp: " + new string(line.Slice(f0 + 1, f1 - f0))),
+        } == false;
+    }
+
+    private const int ixStart = 5; // index of the first space after the first '='
+    private long EvaluateOperation(ReadOnlySpan<char> line, in long accumulator)
+    {
+        var space0 = line.IndexOf(' ', ixStart + 1);
+        var space1 = line.IndexOf(' ', space0 + 1);
+        var space2 = line.IndexOf(' ', space1 + 1);
+        if (space2 == -1) space2 = line.Length;
+        space2 -= 1;
+        return line[space0 + 1] switch
+        {
+            '-' => long.Parse(line.Slice(ixStart + 1, space0 - ixStart)) - accumulator,
+            '+' => accumulator + long.Parse(line.Slice(space1 + 1, space2 - space1)),
+            _ => throw new InvalidOperationException(),
+        };
     }
 
     private long SolveFor(ref string[] program, long start)
@@ -50,33 +93,64 @@ public class Day11
         long accumulator = start;
         foreach (var line in program)
         {
-            var split = line.Split(' ');
-            var indexIf = split.IndexOf("if", StringComparer.Ordinal);
-
-            if (indexIf != -1)
+            // split by spaces to more easily work with stuff.
+            // could do less allocation by checking indexes
+            ReadOnlySpan<string> segments = line.Split(' ');
+            
+            // statements w/o a filter are always 5 in length, with a filter it's 4
+            if (segments.Length == 9)
             {
-                // ifLeft is always "acc" in my input...
-                // var ifLeft = split[indexIf + 1] == "acc" ? proposed : long.Parse(split[indexIf + 1]);
-                var ifRight = split[indexIf + 3] == "acc" ? accumulator : long.Parse(split[indexIf + 3]);
-
-                var cond = split[indexIf + 2][0] switch
+                // not checking for the leftmost part in the condition since
+                // it's always the accumulator.
+                if ((byte)segments[7][0] switch
                 {
-                    '>' => accumulator > ifRight,
-                    '<' => accumulator < ifRight,
-                    _ => throw new NotImplementedException("ifOp: " + split[indexIf + 2]),
-                };
-                if (!cond) continue;
+                    (byte)'>' => accumulator > long.Parse(segments[8]),
+                    (byte)'<' => accumulator < long.Parse(segments[8]),
+                    _ => throw new NotImplementedException("ifOp: " + segments[7]),
+                } == false) continue;
+
+
+                // NOTE if the positions are swapped,
+                //      use this code, and comment out the block above;
+                /*
+                // check for first character, since it'll always be "acc"
+                // and i can assume it's that when the first character is "a"
+                var condLeft = segments[6][0] == 'a' ? accumulator : long.Parse(segments[6]);
+                var condRight = segments[8][0] == 'a' ? accumulator : long.Parse(segments[8]);
+                if ((byte)segments[7][0] switch
+                {
+                    (byte)'>' => condLeft > condRight,
+                    (byte)'<' => condLeft < condRight,
+                    _ => throw new NotImplementedException("ifOp: " + segments[7]),
+                } == false) continue;
+                */
             }
 
-            var setLeft = split[2] == "acc" ? accumulator : long.Parse(split[2]);
-            var setRight = split[4] == "acc" ? accumulator : long.Parse(split[4]);
+            // for people who don't know C#; there's no need to make separate variable
+            // to store the new value since it gets modified after the new value is made
 
-            accumulator = split[3][0] switch
+            // for addition statements, the accumulator is always on the left
+            // for subtraction, it's always on the right
+            accumulator = (byte)segments[3][0] switch
             {
-                '+' => setLeft + setRight,
-                '-' => setLeft - setRight,
-                _ => throw new NotImplementedException("setOp: " + split[3])
+                (byte)'+' => accumulator + long.Parse(segments[4]),
+                (byte)'-' => long.Parse(segments[2]) - accumulator,
+                _ => throw new NotImplementedException("setOp: " + segments[3])
             };
+
+            // NOTE once again, if the positions are somehow swapped,
+            //      use this code, and comment out the old code;
+            /*
+            // once again, the same assumptions are made when checking to use the accumulator value or not
+            var segLeft = segments[2][0] == 'a' ? accumulator : long.Parse(segments[2]);
+            var segRight = segments[4][0] == 'a' ? accumulator : long.Parse(segments[4]);
+            accumulator = (byte)segments[3][0] switch
+            {
+                (byte)'+' => segLeft + segRight,
+                (byte)'-' => segLeft - segRight,
+                _ => throw new NotImplementedException("setOp: " + segments[3])
+            };
+            */
         }
         return accumulator;
     }
@@ -89,11 +163,11 @@ public class Day11
         };
         foreach (ReadOnlySpan<string> line in program.Select(q => q.Split(' ')).Reverse())
         {
-            char? ifOpe = null;
-            long? ifRight = null;
+            byte ifOpe = 0;
+            long ifRight = 0;
             if (line.Length == 9)
             {
-                ifOpe = line[7][0];
+                ifOpe = (byte)line[7][0]; // cast char into byte
                 ifRight = long.Parse(line[8]);
             }
 
@@ -109,17 +183,17 @@ public class Day11
                 prevLeftCond = prevLeft = isAdd ? left - equationValue : equationValue - right;
                 prevRightCond = prevRight = isAdd ? right - equationValue : equationValue - left;
 
-                if (ifOpe.HasValue)
+                if (ifOpe > 0)
                 {
-                    prevLeftCond = ifOpe.Value switch
+                    prevLeftCond = ifOpe switch
                     {
-                        '<' => prevLeft,
-                        '>' => Math.Max(prevLeft, ifRight!.Value + 1)
+                        (byte)'<' => prevLeft,
+                        (byte)'>' => Math.Max(prevLeft, ifRight + 1)
                     };
-                    prevRightCond = ifOpe.Value switch
+                    prevRightCond = ifOpe switch
                     {
-                        '<' => Math.Min(prevRight, ifRight!.Value - 1),
-                        '>' => prevRight
+                        (byte)'<' => Math.Min(prevRight, ifRight - 1),
+                        (byte)'>' => prevRight
                     };
                 }
 
@@ -128,19 +202,17 @@ public class Day11
                     nextIntervals.Add((prevLeftCond, prevRightCond));
                 }
 
-
-
-                if (ifOpe.HasValue)
+                if (ifOpe != 0)
                 {
-                    prevLeftCond = ifOpe.Value switch
+                    prevLeftCond = ifOpe switch
                     {
-                        '<' => Math.Max(left, ifRight!.Value),
-                        '>' => left
+                        (byte)'<' => Math.Max(left, ifRight),
+                        (byte)'>' => left
                     };
-                    prevRightCond = ifOpe.Value switch
+                    prevRightCond = ifOpe switch
                     {
-                        '<' => right,
-                        '>' => Math.Min(right, ifRight!.Value)
+                        (byte)'<' => right,
+                        (byte)'>' => Math.Min(right, ifRight)
                     };
 
                     if (prevLeftCond <= prevRightCond)
