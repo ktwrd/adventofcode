@@ -26,7 +26,7 @@ using Spectre.Console;
 
 namespace AdventOfCode.Y2026;
 
-[Advent(2026, 10)]
+[Advent(2026, 10, CanReuseInput = true)]
 public class Day10
     : IDayHandler
     , IDayHandlerSplit
