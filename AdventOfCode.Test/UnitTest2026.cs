@@ -459,8 +459,120 @@ public class UnitTest2026
         };
 
         var h = new Day8();
-        Assert.That(h.GetPartOne(input), Is.EqualTo("dceacbed"));
+        h.Run(input, out string p1, out string p2);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p1, Is.EqualTo("dceacbed"));
+            Assert.That(p2, Is.EqualTo("edebcaac"));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(h.GetPartOne(input), Is.EqualTo(p1));
+            Assert.That(h.GetPartTwo(input), Is.EqualTo(p2));
+        }
+    }
+
+    [Test]
+    public void Day10()
+    {
+        var input1 = new[]
+        {
+            "###################",
+            "#@#...#@....#@....#",
+            "#.#.#.#.###.#.#####",
+            "#...#.#.#.#.#.#...#",
+            "#.#####.#.#.#.#.#.#",
+            "#....S#...#S#...#S#",
+            "###################",
+        };
+        var input2 = new[]
+        {
+            "###################",
+            "#@#...#@....#@....#",
+            "#.#.#.#.###.#.#####",
+            "#...#.#.#.#.#.#...#",
+            "#.#####.#.#.#.#.#.#",
+            "#....S#...#S#...#S#",
+            "###################",
+            "",
+            "#########################",
+            "#@..#.#@....#@..#.#@....#",
+            "#.###.#.#####.#.#.#####.#",
+            "#.....#.#...#.#.#.#.#...#",
+            "#####.#.#.###.###.#.#.###",
+            "#....S#....S#....S#....S#",
+            "#########################",
+            "",
+            "#########################",
+            "#@..#...#@....#.#@......#",
+            "#.#.#.#.#.#####.#.#.#####",
+            "#.#...#.#.#.....#.#.....#",
+            "#.#######.#.###.#.#####.#",
+            "#...#...#.#...#.#.#...#.#",
+            "#.#.#.###.###.#.#.###.#.#",
+            "#.#....S#.....#S#...#..S#",
+            "#########################",
+        };
+
+        var h = new Day10();
+        h.Run(input1, out var i1p1, out var i1p2);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(i1p1, Is.EqualTo(28));
+            Assert.That(i1p2, Is.EqualTo(21));
+        }
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(h.GetPartOne(input1), Is.EqualTo(i1p1));
+            Assert.That(h.GetPartTwo(input1), Is.EqualTo(i1p2));
+        }
         
-        Assert.That(h.GetPartTwo(input), Is.EqualTo("edebcaac"));
+        h.Run(input2, out var i2p1, out var i2p2);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(i2p1, Is.EqualTo(48384));
+            Assert.That(i2p2, Is.EqualTo(11424));
+        }
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(h.GetPartOne(input2), Is.EqualTo(i2p1));
+            Assert.That(h.GetPartTwo(input2), Is.EqualTo(i2p2));
+        }        
+    }
+
+    [Test]
+    public void Day11()
+    {
+        var input = new[]
+        {
+            "acc = acc + 48 if acc < 460",
+            "acc = 1538 - acc",
+            "acc = 2109 - acc if acc > 1055",
+            "acc = acc + 513",
+            "acc = acc + -8 if acc > 1554",
+            "acc = 3937 - acc",
+            "acc = 4773 - acc if acc > 2385",
+            "acc = acc + 1 if acc > 2380",
+            "acc = 4765 - acc if acc < 2382",
+            "acc = acc + -1 if acc < 2384",
+            "acc = 4769 - acc if acc < 2385",
+            "acc = acc + -359",
+        };
+
+        var h = new Day11();
+        h.Run(input, out var p1, out var p2);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(p1, Is.EqualTo(3545));
+            Assert.That(p2, Is.EqualTo(40));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(h.GetPartOne(input), Is.EqualTo(p1));
+            Assert.That(h.GetPartTwo(input), Is.EqualTo(p2));
+        }
     }
 }
