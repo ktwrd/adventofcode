@@ -36,6 +36,7 @@ public static class Extensions
         int index = span[startIndex..].IndexOf(value);
         return index == -1 ? -1 : startIndex + index;
     }
+
     extension(QVector3 self)
     {
         [PublicAPI]
