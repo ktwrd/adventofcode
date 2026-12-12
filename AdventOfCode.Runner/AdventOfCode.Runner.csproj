@@ -10,6 +10,7 @@
     <Copyright>Copyright (c) Kate Ward (kate@dariox.club, https://kate.pet)</Copyright>
     <RepositoryUrl>https://github.com/ktwrd/adventofcode</RepositoryUrl>
     <RunWorkingDirectory>$(MSBuildProjectDirectory)</RunWorkingDirectory>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
   </PropertyGroup>
 
   <ItemGroup>
