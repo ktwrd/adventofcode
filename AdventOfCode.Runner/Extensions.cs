@@ -33,13 +33,13 @@ public static class Extensions
         types.Add(typeof(BenchmarkWhole<Y2026.Day3>));
         types.Add(typeof(BenchmarkWhole<Y2026.Day4>));
         types.Add(typeof(BenchmarkWhole<Y2026.Day5>));
-        // types.Add(typeof(BenchmarkWhole<Y2026.Day6>)); // NOTE doesn't actually return value, need to fix
+        types.Add(typeof(BenchmarkWhole<Y2026.Day6, long, QPoint>)); // NOTE doesn't actually return value, need to fix
         types.Add(typeof(BenchmarkWhole<Y2026.Day7, QLPoint, QLPoint>));
         types.Add(typeof(BenchmarkWhole<Y2026.Day8, string, string>));
         // types.Add(typeof(BenchmarkWhole<Y2026.Day9>));  // NOTE DO NOT BENCHMARK THIS!!!! 30GB OF MEMORY!!!! FUUUUUUUUUUUCK
         types.Add(typeof(BenchmarkWhole<Y2026.Day10>));
         types.Add(typeof(BenchmarkWhole<Y2026.Day11>));
-        // types.Add(typeof(BenchmarkWhole<Y2026.Day12>));
+        types.Add(typeof(BenchmarkWhole<Y2026.Day12>));
 
         types.Add(typeof(BenchmarkSplit<Y2026.Day1>));
         types.Add(typeof(BenchmarkSplit<Y2026.Day2>));

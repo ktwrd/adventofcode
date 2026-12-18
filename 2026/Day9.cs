@@ -27,7 +27,7 @@ namespace AdventOfCode.Y2026;
 
 // TODO this is all SHIT code and kinda hard to understand without multiple reads.
 // TODO this should be rewritten & utilize newly created helper classes for grids to make this less SHIT!!!
-[Advent(2026, 9)]
+[Advent(2026, 9, CanReuseInput = true)]
 public class Day9 : IDayHandler
 {
     public void Run(string[] data, out long partOne, out long partTwo)
@@ -234,6 +234,11 @@ public class Day9 : IDayHandler
         return null;
     }
 
+    /// <summary>
+    /// check if the decided options already form a singular loop that doesn't cover all possible nodes
+    /// uses a union find over edges between decided nodes. (decided by looping through all points and directions
+    /// to then check if it has looped back to something it's already been seen)
+    /// </summary>
     private bool IsClosedShortLoop(Dictionary<QPoint, char[]> options, long total, QPoint qSize)
     {
         int height = qSize.Y, width = qSize.X;
